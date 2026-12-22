@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-Android 原生基线验证。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。不是从零另建 Horizon 启动器。尚无成功编译的原生库、APK 或真机运行结果。
+Android 原生基线的 ARM64 代码检查已经通过，进入 LECM 功能移植准备阶段。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。不是从零另建 Horizon 启动器。目前只通过 Cargo 目标代码检查，尚未链接原生库、打包 APK 或进行真机运行验证。
 
 ## 已完成
 
@@ -13,21 +13,22 @@ Android 原生基线验证。目标是现有 LECM 的 Android 移植版，继承
 - 验证任务实际执行 `python3 -m unittest discover -s tests -p test_android_release_audit.py`，7/7 测试通过；未生成 APK。
 - 新容器初始 Git 身份继承旧配置；本次容器内已修正并核实全局、作者及提交者身份。新容器仍需核验，不能据此宣称安装脚本永久生效。
 
-- 已提交手动 ARM64 检查工作流 `.github/workflows/android-arm64-check.yml`（`642dca4`），确认仅触发一次。GitHub Actions [#1](https://github.com/LEC216/LECM-Android/actions/runs/51022686935) 检出固定引擎成功，工具安装失败；Rust 检查步骤未执行。
+- 已提交手动 ARM64 检查工作流 `.github/workflows/android-arm64-check.yml`（初始 `642dca4`，修正 `061ea33`），先后按授权各手动触发一次。GitHub Actions [#1](https://github.com/LEC216/LECM-Android/actions/runs/51022686935) 检出固定引擎成功，工具安装失败；Rust 检查步骤未执行。
+- [#2](https://github.com/LEC216/LECM-Android/actions/runs/51032218877) 使用 Ubuntu 24.04、显式 SDK 路径、JDK 17，全部步骤通过。实际日志记录 7 项资源审计测试通过、`cargo check -p horizon-android --target aarch64-linux-android` 完成，约 2 分 31 秒。未执行链接、APK 打包或真机测试。此结果只对应固定引擎版本及工作流提交 `061ea33`。
 
 ## 进行中
 
-- ARM64 Android 原生编译基线，优先复用现有 Android 后端而非移植 SwiftUI/Metal。等待修正构建机配置。
+- LECM 启动器功能移植准备。优先复用 Android 原生后端与 Rust 游戏核心，梳理 iOS 现有启动器功能及配置与 Android 实现的对应关系。
 
 ## 卡点与待验证
 
 - 本次云容器缺少 Android SDK/NDK、Rust/Cargo、完整 JDK 等工具链。`python3 tools/android_build.py --abi arm64-v8a --check` 在查找 `Android/Sdk/build-tools` 时失败，未进入 Rust 编译。
-- Actions #1 使用 `ubuntu-latest` 实际解析为 Ubuntu 26.04，`sdkmanager: command not found`（退出码 127）；未进入 Rust 编译。此失败是 CI 环境准备错误，不能据此判断源码可编译性。
+- Actions #1 使用 `ubuntu-latest` 实际解析为 Ubuntu 26.04，`sdkmanager: command not found`（退出码 127）；未进入 Rust 编译。此 CI 环境错误已在 #2 修正，不再阻塞 ARM64 代码检查。
 - Android 资源下载、渲染、输入及真机兼容性均未实际验证。
 
 ## 下一步
 
-- 固定使用带 Android SDK 的 Ubuntu 24.04 构建机，显式调用 SDK `cmdline-tools/latest/bin/sdkmanager` 并检查工具路径；修正后需经确认再手动运行一次 `tools/android_build.py --abi arm64-v8a --check --public`。成功后再考虑原生库与合规 APK 打包。
+- 基于 LECM 的既有 iOS 版本核对启动器主页、资源下载、离线档案、设置、服务器列表及共享游戏配置，制定 Android 最小闭环：启动器 → 设备资源准备 → 原生引擎启动 → 进入单人世界。先完成可复用与须适配范围梳理，随后分步实现及验收。保留已验证的 Ubuntu 24.04 ARM64 CI，原生链接与合规 APK 打包另行验证。
 - 遵守上游公开打包约束：不提交游戏资源、缓存、账号或签名密钥；公开 APK 仅含合法引擎及允许分发内容，原始资源由设备下载。
 
 ## 关键决定
