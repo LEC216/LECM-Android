@@ -1,5 +1,5 @@
 name: LECM Android ARM64 测试 APK
-run-name: 构建并审计首个 LECM Android ARM64 测试 APK
+run-name: 复验 LECM Android ARM64 测试 APK 清单、架构与签名
 
 'on':
   workflow_dispatch:
@@ -101,14 +101,30 @@ jobs:
           unzip -Z1 "$apk" > "$RUNNER_TEMP/entries"
           if grep -Eiq "\.(jar|mca|mcworld|pem|key)$" "$RUNNER_TEMP/entries"; then exit 1; fi
           python3 ../engine/tools/check_android_release.py "$apk" --public --aapt2 "$tools/aapt2"
+          echo "读取 APK 清单和架构"
           "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging"
-          grep -F "package: name='cn.leclove.lecm.android.preview'" "$RUNNER_TEMP/badging" > verification.txt
-          grep -Fx "sdkVersion:'28'" "$RUNNER_TEMP/badging" >> verification.txt
-          grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/badging" >> verification.txt
-          grep -Fx "application-label:'LECM Android Preview'" "$RUNNER_TEMP/badging" >> verification.txt
+          echo "验证 APK 签名并读取证书"
           "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/signature"
-          grep -E '^Signer #1 certificate SHA-256 digest: [[:xdigit:]]{64}$' "$RUNNER_TEMP/signature" >> verification.txt
-          cat verification.txt
+          python3 - "$RUNNER_TEMP" <<'PY' | tee verification.txt
+          from pathlib import Path
+          import re, sys
+
+          root = Path(sys.argv[1])
+          badging = (root / 'badging').read_text().splitlines()
+          signature = (root / 'signature').read_text().splitlines()
+
+          def check(lines, field, pattern, expected=None):
+              values = [m[1] for line in lines if (m := re.fullmatch(pattern, line.strip()))]
+              if len(values) != 1 or (expected is not None and values[0] != expected):
+                  raise SystemExit(f"{field} 核验失败，预期 {expected or '唯一有效指纹'}，解析结果 {values!r}")
+              print(f"{field} = {values[0]}", flush=True)
+
+          check(badging, 'package', r"package:\s+name='([^']*)'(?:\s+.*)?", 'cn.leclove.lecm.android.preview')
+          check(badging, 'minSdk', r"(?:minSdkVersion|sdkVersion):\s*'([^']*)'", '28')
+          check(badging, 'ABI', r"native-code:\s*'(.*)'", 'arm64-v8a')
+          check(badging, 'label', r"application-label:\s*'([^']*)'", 'LECM Android Preview')
+          check(signature, 'certificate SHA-256', r"Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F]{64})")
+          PY
           sha256sum "$apk" | tee SHA256SUMS
       - name: 仅上传已验证的测试 APK 和说明
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
