@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-Android 原生基线的 ARM64 代码检查已经通过，首个 LECM 主页与资源入口补丁已提交并通过 ARM64 代码检查，首次 APK 工作流已创建并运行，当前在资源准备阶段失败，尚无 APK。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。不是从零另建 Horizon 启动器。目前只通过 Cargo 目标代码检查，尚未链接原生库、打包 APK 或进行真机运行验证。
+Android ARM64 代码检查、原生编译、APK 打包、签名和公开资源审计均已通过；但最终包体信息核验失败，未上传 APK。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。尚未进行真机运行验证。
 
 ## 已完成
 
@@ -19,26 +19,29 @@ Android 原生基线的 ARM64 代码检查已经通过，首个 LECM 主页与�
 
 - [#3](https://github.com/LEC216/LECM-Android/actions/runs/51035893557)（`77826f1`）已成功应用主页与资源入口补丁后运行严格差异检查、7 项资源审计测试及 ARM64 `cargo check`（约 2 分 05 秒）。未生成原生库或 APK。
 
+- 第二次 APK 构建 [51041422470](https://github.com/LEC216/LECM-Android/actions/runs/51041422470)（`eddb169`）：固定清单资源准备、原生编译、Gradle 打包、APK v2 签名、ZIP 完整性及两次 `--public` 审计均通过。APK 36,391,604 字节，审计 SHA-256 `8460062bcb804dafd1233b39599f6789afb32b88cc60c59ca08b65c6ee7fb0a6`。最终包体信息核验失败，未上传产物。
+
 ## 进行中
 
-- 首次 ARM64 测试 APK 工作流 `.github/workflows/android-arm64-apk.yml`（`84f59b7`）已建立，独立包名 `cn.leclove.lecm.android.preview`，预期一次性开发签名；仅手动运行一次 [51040353204](https://github.com/LEC216/LECM-Android/actions/runs/51040353204)，SDK、Gradle、JDK17、Rust 目标及审计测试通过，APK 未生成。
+- 首次 ARM64 测试 APK 工作流 `.github/workflows/android-arm64-apk.yml`（`84f59b7`）已建立，独立包名 `cn.leclove.lecm.android.preview`，预期一次性开发签名；首次手动运行 [51040353204](https://github.com/LEC216/LECM-Android/actions/runs/51040353204)，SDK、Gradle、JDK17、Rust 目标及审计测试通过，首次 APK 未生成。第二次已打包，但最终验证未通过。
 - 安装前内置 Geist 字体缺少主页所需中文字形，界面暂用英文。
 
 ## 卡点与待验证
 
 - 本次云容器缺少 Android SDK/NDK、Rust/Cargo、完整 JDK 等工具链。`python3 tools/android_build.py --abi arm64-v8a --check` 在查找 `Android/Sdk/build-tools` 时失败，未进入 Rust 编译。
 - Actions #1 使用 `ubuntu-latest` 实际解析为 Ubuntu 26.04，`sdkmanager: command not found`（退出码 127）；未进入 Rust 编译。此 CI 环境错误已在 #2 修正，不再阻塞 ARM64 代码检查。
-- 首次 APK 构建在 `android_prepare.py` 调用 `horizon-prepare` 时因 Mojang 26.3 清单 SHA-1 `8a56e718e635b6285e362744be29149f3402cc6c` 不在固定 `research-lock.json` 的允许列表中而失败；资源生成、原生库链接、APK 打包、签名及审计上传皆未执行。引擎锁定清单 SHA-1 为 `11f1aefe473eefba0af62e3286c33b692807b2eb`。不放宽哈希验证。
+- 首次 APK 构建在 `android_prepare.py` 调用 `horizon-prepare` 时因 Mojang 26.3 清单 SHA-1 `8a56e718e635b6285e362744be29149f3402cc6c` 不在固定 `research-lock.json` 的允许列表中而失败；资源生成、原生库链接、APK 打包、签名及审计上传皆未执行。引擎锁定清单 SHA-1 为 `11f1aefe473eefba0af62e3286c33b692807b2eb`。不放宽哈希验证。已由第二次打包运行修正并验证。
+- 第 2 次打包在最终验证步骤退出码 1；日志显示 ZIP 和公开资源审计均通过，但实际 badging 输出和逐项断言结果未输出，因此尚不能确定具体哪一项断言失败。
 - Android 资源下载、渲染、输入及真机兼容性均未实际验证。
 
 ## 下一步
 
-- 建立首个 ARM64 测试 APK 打包流程，采用固定基线和 LECM 补丁、合规 `--public` 资源路径，保留署名与许可并审计 APK；设备上验证主页 → 资源准备 → 原生启动 → 进入单人世界。首次运行已失败。已添加构建期补丁 `0002-pin-prepare-manifest.patch`，按引擎锁下载并校验官方清单。本地已核对清单 SHA-1、版本、客户端及服务端 JAR 哈希和资产索引请求，未下载 JAR 或资产。已获准再手动构建一次，等待 CI 验证；仅上传通过审计的测试产物到 Actions，未授权发布 Release。
+- 保持现有固定版本和资源审计，定位最终核验的具体断言、修正并输出逐项证据；获得授权后手动复验一次并上传通过所有核验的测试 APK 至 Actions，不发布 Release。随后真机验证主页 → 资源准备 → 原生启动 → 进入单人世界。
 - 遵守上游公开打包约束：不提交游戏资源、缓存、账号或签名密钥；公开 APK 仅含合法引擎及允许分发内容，原始资源由设备下载。
 
 ## 关键决定
 
-- Android 与 iOS 使用独立仓库、独立云环境、独立项目状态文件。
+- Android 与 iOS 使用独立仓库、独立云环境、独立项目状态文件；两端 Horizon 引擎基线必须保持一致，共同锁定 `41bdb7d7c8aa518970ffbe54736bea37b8337c68`，不得单独升级。
 - 官方上游 `horizon-rust/horizon` 作为参考；先跑通固定基线，再按实际需要引入上游修复。
 - 保留固定版本 MIT 许可、署名和第三方声明，并核对后续所引入代码许可；不直接照搬 iOS 平台代码。
 - GitHub 账号 LEC216，期望 Git 作者及提交者姓名为其实我也没上过学；提交前核实实际身份。
