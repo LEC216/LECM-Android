@@ -1,0 +1,37 @@
+name: Android ARM64 原生检查
+run-name: 验证 Android ARM64 原生代码
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      HORIZON_TELEMETRY_URL: 'off'
+      CARGO_BUILD_JOBS: '2'
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - name: 检出固定版本引擎
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Jotspot/horizon-ios
+          ref: 41bdb7d7c8aa518970ffbe54736bea37b8337c68
+          path: engine
+          persist-credentials: false
+      - name: 安装 Android 工具链
+        run: sdkmanager 'ndk;28.2.13676358' 'build-tools;35.0.0' 'platforms;android-35'
+      - name: 添加 Rust ARM64 目标
+        run: rustup target add aarch64-linux-android
+      - name: 运行 Android 资源审计测试
+        run: python3 -m unittest discover -s tests -p test_android_release_audit.py
+      - name: 检查 ARM64 原生代码
+        run: >-
+          python3 tools/android_build.py --abi arm64-v8a --check --public
+          --sdk "$ANDROID_HOME" --java-home "$JAVA_HOME_17_X64"
