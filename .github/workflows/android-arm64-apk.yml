@@ -1,0 +1,119 @@
+name: LECM Android ARM64 测试 APK
+run-name: 构建并审计首个 LECM Android ARM64 测试 APK
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      HORIZON_TELEMETRY_URL: 'off'
+      CARGO_BUILD_JOBS: '2'
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - name: 检出 LECM-Android
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: 检出固定版本引擎
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: Jotspot/horizon-ios
+          ref: 41bdb7d7c8aa518970ffbe54736bea37b8337c68
+          path: engine
+          persist-credentials: false
+      - name: 应用 LECM 主页与资源入口补丁
+        run: |
+          set -eu
+          git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0001-lecm-home-resources.patch"
+          git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0001-lecm-home-resources.patch"
+          git diff --check
+      - name: 安装 Android 工具链
+        run: |
+          set -eu
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          "$sdkmanager" --version
+          "$sdkmanager" --sdk_root="$ANDROID_HOME" 'ndk;28.2.13676358' 'build-tools;35.0.0' 'platforms;android-35'
+      - name: 添加 Rust ARM64 目标
+        run: rustup target add aarch64-linux-android
+      - name: 运行 Android 资源审计测试
+        run: python3 -m unittest discover -s tests -p test_android_release_audit.py
+      - name: 设置独立测试包名对应的审计条件和应用显示名
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          def replace_once(filename, before, after):
+              path = Path(filename)
+              source = path.read_text()
+              if source.count(before) != 1:
+                  raise SystemExit(f"Unexpected source in {filename}")
+              path.write_text(source.replace(before, after))
+          replace_once("packaging/android/AndroidManifest.xml",
+                       'android:label="Horizon Android"', 'android:label="LECM Android Preview"')
+          replace_once("tools/check_android_release.py",
+                       "package: name='dev.horizon.android'",
+                       "package: name='cn.leclove.lecm.android.preview'")
+          PY
+          git diff --check
+      - name: 校验 Gradle 8.14 和 JDK 17
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          "$JAVA_HOME_17_X64/bin/javac" -version | grep '^javac 17\.'
+          curl -fsSL --retry 3 https://services.gradle.org/distributions/gradle-8.14-bin.zip -o gradle.zip
+          echo '61ad310d3c7d3e5da131b76bbf22b5a4c0786e9d892dae8c1658d4b484de3caa  gradle.zip' | sha256sum -c -
+          unzip -q gradle.zip
+      - name: 从官方源准备私有生成表
+        run: python3 tools/android_prepare.py
+      - name: 构建 ARM64 测试包并执行公开资源审计
+        env:
+          ORG_GRADLE_PROJECT_appId: cn.leclove.lecm.android.preview
+        run: |
+          set -eu
+          test ! -e .local/android/debug.keystore
+          python3 tools/android_build.py --abi arm64-v8a --public \
+            --sdk "$ANDROID_HOME" --java-home "$JAVA_HOME_17_X64" \
+            --gradle "$RUNNER_TEMP/gradle-8.14/bin/gradle"
+      - name: 验证最终包体、清单、架构和签名
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir ../verified
+          apk=LECM-Android-preview-arm64.apk
+          cp .local/android/apk/arm64-v8a/horizon-android-public.apk "../verified/$apk"
+          cp LICENSE THIRD_PARTY_NOTICES.md ../verified/
+          cd ../verified
+          unzip -tq "$apk"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/entries"
+          if grep -Eiq "\.(jar|mca|mcworld|pem|key)$" "$RUNNER_TEMP/entries"; then exit 1; fi
+          python3 ../engine/tools/check_android_release.py "$apk" --public --aapt2 "$tools/aapt2"
+          "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          grep -F "package: name='cn.leclove.lecm.android.preview'" "$RUNNER_TEMP/badging" > verification.txt
+          grep -Fx "sdkVersion:'28'" "$RUNNER_TEMP/badging" >> verification.txt
+          grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/badging" >> verification.txt
+          grep -Fx "application-label:'LECM Android Preview'" "$RUNNER_TEMP/badging" >> verification.txt
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/signature"
+          grep -E '^Signer #1 certificate SHA-256 digest: [[:xdigit:]]{64}$' "$RUNNER_TEMP/signature" >> verification.txt
+          cat verification.txt
+          sha256sum "$apk" | tee SHA256SUMS
+      - name: 仅上传已验证的测试 APK 和说明
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: LECM-Android-preview-arm64
+          if-no-files-found: error
+          path: |
+            verified/LECM-Android-preview-arm64.apk
+            verified/SHA256SUMS
+            verified/LICENSE
+            verified/THIRD_PARTY_NOTICES.md
+            verified/verification.txt
