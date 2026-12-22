@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-Android 原生基线的 ARM64 代码检查已经通过，进入 LECM 功能移植准备阶段。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。不是从零另建 Horizon 启动器。目前只通过 Cargo 目标代码检查，尚未链接原生库、打包 APK 或进行真机运行验证。
+Android 原生基线的 ARM64 代码检查已经通过，首个 LECM 主页与资源入口补丁已在本地验证，补丁版 ARM64 检查待验证。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。不是从零另建 Horizon 启动器。目前只通过 Cargo 目标代码检查，尚未链接原生库、打包 APK 或进行真机运行验证。
 
 ## 已完成
 
@@ -15,10 +15,12 @@ Android 原生基线的 ARM64 代码检查已经通过，进入 LECM 功能移�
 
 - 已提交手动 ARM64 检查工作流 `.github/workflows/android-arm64-check.yml`（初始 `642dca4`，修正 `061ea33`），先后按授权各手动触发一次。GitHub Actions [#1](https://github.com/LEC216/LECM-Android/actions/runs/51022686935) 检出固定引擎成功，工具安装失败；Rust 检查步骤未执行。
 - [#2](https://github.com/LEC216/LECM-Android/actions/runs/51032218877) 使用 Ubuntu 24.04、显式 SDK 路径、JDK 17，全部步骤通过。实际日志记录 7 项资源审计测试通过、`cargo check -p horizon-android --target aarch64-linux-android` 完成，约 2 分 31 秒。未执行链接、APK 打包或真机测试。此结果只对应固定引擎版本及工作流提交 `061ea33`。
+- `patches/0001-lecm-home-resources.patch` 已在固定引擎的独立检出上应用，差异一致性、空白检查、rustfmt、7 项资源审计及 4 项独立提取的按钮分支测试通过。沿用 iOS LECM 暗色游玩卡和余烬橙，显示 Minecraft Java 26.3，复用 Android 原有资源判定、下载进度、重试和启动路径。
 
 ## 进行中
 
-- LECM 启动器功能移植准备。优先复用 Android 原生后端与 Rust 游戏核心，梳理 iOS 现有启动器功能及配置与 Android 实现的对应关系。
+- 手动 ARM64 工作流已配置为在独立引擎目录应用补丁后执行审计和原生检查。补丁版 CI 结果待验证。
+- 安装前内置 Geist 字体缺少主页所需中文字形，界面暂用英文。
 
 ## 卡点与待验证
 
@@ -28,7 +30,7 @@ Android 原生基线的 ARM64 代码检查已经通过，进入 LECM 功能移�
 
 ## 下一步
 
-- 基于 LECM 的既有 iOS 版本核对启动器主页、资源下载、离线档案、设置、服务器列表及共享游戏配置，制定 Android 最小闭环：启动器 → 设备资源准备 → 原生引擎启动 → 进入单人世界。先完成可复用与须适配范围梳理，随后分步实现及验收。保留已验证的 Ubuntu 24.04 ARM64 CI，原生链接与合规 APK 打包另行验证。
+- 核实带补丁的 ARM64 检查结果。后续在设备上验证主页 → 资源准备 → 原生启动 → 进入单人世界，继续移植现有 LECM 功能。
 - 遵守上游公开打包约束：不提交游戏资源、缓存、账号或签名密钥；公开 APK 仅含合法引擎及允许分发内容，原始资源由设备下载。
 
 ## 关键决定
