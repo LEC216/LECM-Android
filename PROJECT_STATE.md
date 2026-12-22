@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-Android ARM64 代码检查、原生编译、APK 打包、签名和公开资源审计均已通过；但最终包体信息核验失败，未上传 APK。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。尚未进行真机运行验证。
+Android ARM64 代码检查、原生编译、APK 打包、签名、公开资源审计与最终包体核验均已通过；首个测试 APK 已上传至 GitHub Actions。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。尚未进行真机运行验证。
 
 ## 已完成
 
@@ -21,9 +21,11 @@ Android ARM64 代码检查、原生编译、APK 打包、签名和公开资源�
 
 - 第二次 APK 构建 [51041422470](https://github.com/LEC216/LECM-Android/actions/runs/51041422470)（`eddb169`）：固定清单资源准备、原生编译、Gradle 打包、APK v2 签名、ZIP 完整性及两次 `--public` 审计均通过。APK 36,391,604 字节，审计 SHA-256 `8460062bcb804dafd1233b39599f6789afb32b88cc60c59ca08b65c6ee7fb0a6`。最终包体信息核验失败，未上传产物。
 
+- 第三次 APK 构建 [51049791533](https://github.com/LEC216/LECM-Android/actions/runs/51049791533)（`8b98583`）全部步骤通过。已验证实际 APK 36,392,412 字节、包名 `cn.leclove.lecm.android.preview`、minSdk 28、arm64-v8a、显示名 `LECM Android Preview`、APK v2 签名、ZIP 完整性和资源审计。APK SHA-256 `c516004ab2b452160bce26a7bd6768a130f3bd634e0526cdba16d66d1e527980`；[测试包产物](https://github.com/LEC216/LECM-Android/actions/runs/51049791533/artifacts/17544652573) 已成功上传，包括 APK、哈希、许可声明及验证文件。仅临时开发签名，未发布 Release。
+
 ## 进行中
 
-- 首次 ARM64 测试 APK 工作流 `.github/workflows/android-arm64-apk.yml`（`84f59b7`）已建立，独立包名 `cn.leclove.lecm.android.preview`，预期一次性开发签名；首次手动运行 [51040353204](https://github.com/LEC216/LECM-Android/actions/runs/51040353204)，SDK、Gradle、JDK17、Rust 目标及审计测试通过，首次 APK 未生成。第二次已打包，但最终验证未通过。
+- 等待首个安卓真机测试。
 - 安装前内置 Geist 字体缺少主页所需中文字形，界面暂用英文。
 
 ## 卡点与待验证
@@ -31,12 +33,12 @@ Android ARM64 代码检查、原生编译、APK 打包、签名和公开资源�
 - 本次云容器缺少 Android SDK/NDK、Rust/Cargo、完整 JDK 等工具链。`python3 tools/android_build.py --abi arm64-v8a --check` 在查找 `Android/Sdk/build-tools` 时失败，未进入 Rust 编译。
 - Actions #1 使用 `ubuntu-latest` 实际解析为 Ubuntu 26.04，`sdkmanager: command not found`（退出码 127）；未进入 Rust 编译。此 CI 环境错误已在 #2 修正，不再阻塞 ARM64 代码检查。
 - 首次 APK 构建在 `android_prepare.py` 调用 `horizon-prepare` 时因 Mojang 26.3 清单 SHA-1 `8a56e718e635b6285e362744be29149f3402cc6c` 不在固定 `research-lock.json` 的允许列表中而失败；资源生成、原生库链接、APK 打包、签名及审计上传皆未执行。引擎锁定清单 SHA-1 为 `11f1aefe473eefba0af62e3286c33b692807b2eb`。不放宽哈希验证。已由第二次打包运行修正并验证。
-- 第 2 次打包在最终验证步骤退出码 1；日志显示 ZIP 和公开资源审计均通过，但实际 badging 输出和逐项断言结果未输出，因此尚不能确定具体哪一项断言失败。
+- 第 2 次打包在最终验证步骤退出码 1；后续使用签名样包复现 Build Tools 35.0.0 的 `minSdkVersion` 与旧核验 `sdkVersion` 不兼容。修复在第三次实际 APK 运行中通过，无剩余 CI 阻塞。
 - Android 资源下载、渲染、输入及真机兼容性均未实际验证。
 
 ## 下一步
 
-- 使用 Build Tools 35.0.0 和上游清单制作签名样包，复现旧脚本仅匹配 `sdkVersion` 而工具输出 `minSdkVersion` 的问题。已兼容两种字段名并严格要求 API 28，逐项输出核验结果。上次实际 APK 未留存，已获准手动复验一次并上传通过所有核验的测试 APK 至 Actions，不发布 Release。随后真机验证主页 → 资源准备 → 原生启动 → 进入单人世界。
+- 真机验证安装 → 主页 → 手机端资源下载和准备 → 原生启动 → 进入单人世界 → 基本触控及保存退出；未经真机测试，不宣称具备完整 iOS 功能。下一版如需覆盖安装，先确定稳定签名策略。
 - 遵守上游公开打包约束：不提交游戏资源、缓存、账号或签名密钥；公开 APK 仅含合法引擎及允许分发内容，原始资源由设备下载。
 
 ## 关键决定
