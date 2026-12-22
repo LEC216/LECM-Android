@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-Android ARM64 代码检查、原生编译、APK 打包、签名、公开资源审计与最终包体核验均已通过；首个测试 APK 已上传至 GitHub Actions。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。尚未进行真机运行验证。
+Android ARM64 代码检查、原生编译、APK 打包、签名、公开资源审计与最终包体核验均已通过；首个测试 APK 已上传至 GitHub Actions。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。真机已完成安装资源的前四步，尚未进入世界。
 
 ## 已完成
 
@@ -30,15 +30,22 @@ Android ARM64 代码检查、原生编译、APK 打包、签名、公开资源�
 
 ## 卡点与待验证
 
-- 本次云容器缺少 Android SDK/NDK、Rust/Cargo、完整 JDK 等工具链。`python3 tools/android_build.py --abi arm64-v8a --check` 在查找 `Android/Sdk/build-tools` 时失败，未进入 Rust 编译。
+- 早期云容器缺少 Android SDK/NDK、Rust/Cargo、完整 JDK 等工具链。`python3 tools/android_build.py --abi arm64-v8a --check` 在查找 `Android/Sdk/build-tools` 时失败，未进入 Rust 编译。
 - Actions #1 使用 `ubuntu-latest` 实际解析为 Ubuntu 26.04，`sdkmanager: command not found`（退出码 127）；未进入 Rust 编译。此 CI 环境错误已在 #2 修正，不再阻塞 ARM64 代码检查。
 - 首次 APK 构建在 `android_prepare.py` 调用 `horizon-prepare` 时因 Mojang 26.3 清单 SHA-1 `8a56e718e635b6285e362744be29149f3402cc6c` 不在固定 `research-lock.json` 的允许列表中而失败；资源生成、原生库链接、APK 打包、签名及审计上传皆未执行。引擎锁定清单 SHA-1 为 `11f1aefe473eefba0af62e3286c33b692807b2eb`。不放宽哈希验证。已由第二次打包运行修正并验证。
 - 第 2 次打包在最终验证步骤退出码 1；后续使用签名样包复现 Build Tools 35.0.0 的 `minSdkVersion` 与旧核验 `sdkVersion` 不兼容。修复在第三次实际 APK 运行中通过，无剩余 CI 阻塞。
-- 真机反馈：游戏下载慢、尚未进入世界。已检查固定引擎 `crates/horizon-client/src/official_install.rs`，设备下载目前只使用 Mojang 官方 HTTPS，尚无 BMCLAPI 镜像；资源下载完成、渲染、输入及世界运行尚未验证。
+- 真机反馈（首个测试 APK，运行 51049791533，Android 9+ / arm64）。01 检查版本、02 下载资源和音效、03 解包、04 准备世界与注册表均通过。国内外网络都停在 05 Downloading touch controls，显示 0/60。旧版逐个请求 GitHub Raw 上的 Bedrock PNG，任一失败都会阻断收尾。无设备日志，无法确定 DNS、HTTP 或 TLS 原因。上次会话未正常退出的提示也不能证明崩溃原因。
+
+## 已获授权的离线触控补丁
+
+- 基于 Android main `5b4f587`，两个手动工作流都在 0001 后应用 `patches/0003-lecm-offline-touch.patch`。固定引擎及 0001、0002 保持原样。用户已授权提交、推送到 main 并手动构建一次临时开发签名测试 APK，仅上传 Actions 产物，不发布 Release。
+- 参考 iOS LECM `7264883` 的 `engine-probe/LECMTouchFallback.rs` 与 `scripts/apply-engine-ios-startup.py`。Android 的 TouchControls::draw 用内置白纹理绘制像素图标、摇杆和方向键，沿用原布局、按压和多指输入。编辑器底板、滑杆及自定义键边框也可无 Bedrock 图集绘制。公开包不加入原始 PNG。
+- Android 安装入口 `official_install::install_with_progress` 保留游戏资源校验，04 后直接进入 05 Finishing installation。进度按实际五步显示。原 ready 判定不要求触控文件，旧文件无需删除。原失败重试、暂存目录重建、激活与缓存清理规则不变。上游 iOS 专用并行下载及测试用下载函数不在 Android 启动路径。首次下载游戏主体和重试时查询官方元数据仍需联网。
+- 本地验证通过：固定引擎按 0001 → 0003 → 0002 严格回放、YAML 解析、rustfmt、7 项公开资源审计、Rust 1.95 主机触控测试 48 项（含无 PNG、三模式绘制与命中、多指、编辑器）。隔离测试用合成元数据与缓存，禁用下载，真实安装入口在缺少引擎标记时正确报错，保留缓存并重试至 Finalize 和 ready；16 项安装测试串行通过（并行复跑曾出现共享缓存断言失败）。未运行本版 Android ARM64 检查、APK 构建、设备图形和输入或进入世界测试。
 
 ## 下一步
 
-- 建议下一步优先移植 iOS 的 BMCLAPI 镜像与官方源自动回退，保留 SHA-1 和大小校验（方案已向用户说明，尚未实施）；验证资源下载和世界启动后，补齐离线中文字体、汉化、统一四页启动器及余烬橙界面。
+- 核验本次构建结果并进行真机验证。临时开发签名可能无法覆盖旧包，保留原应用、下载与存档，避免未备份卸载。另行移植 iOS 的 BMCLAPI 镜像与官方源自动回退，保留 SHA-1 和大小校验（方案已向用户说明，尚未实施）；验证资源下载和世界启动后，补齐离线中文字体、汉化、统一四页启动器及余烬橙界面。
 - 真机验证安装 → 主页 → 手机端资源下载和准备 → 原生启动 → 进入单人世界 → 基本触控及保存退出；未经真机测试，不宣称具备完整 iOS 功能。下一版如需覆盖安装，先确定稳定签名策略。
 - 遵守上游公开打包约束：不提交游戏资源、缓存、账号或签名密钥；公开 APK 仅含合法引擎及允许分发内容，原始资源由设备下载。
 

@@ -1,5 +1,5 @@
 name: LECM Android ARM64 测试 APK
-run-name: 复验 LECM Android ARM64 测试 APK 清单、架构与签名
+run-name: 修复离线触控安装阻塞：LECM Android ARM64 测试 APK
 
 'on':
   workflow_dispatch:
@@ -34,6 +34,12 @@ jobs:
           set -eu
           git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0001-lecm-home-resources.patch"
           git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0001-lecm-home-resources.patch"
+          git diff --check
+      - name: 应用 LECM 离线触控补丁
+        run: |
+          set -eu
+          git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0003-lecm-offline-touch.patch"
+          git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0003-lecm-offline-touch.patch"
           git diff --check
       - name: 安装 Android 工具链
         run: |
