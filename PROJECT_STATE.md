@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-Android 原生基线验证。计划将 LECM 的 Minecraft Java 26.3 Rust 实现移植至 Android。尚无成功编译的原生库、APK 或真机运行结果。
+Android 原生基线验证。目标是现有 LECM 的 Android 移植版，继承其产品功能、界面风格与可复用 Rust 游戏逻辑；仅重新适配 Android 平台所需的系统接口。不是从零另建 Horizon 启动器。尚无成功编译的原生库、APK 或真机运行结果。
 
 ## 已完成
 
@@ -13,23 +13,27 @@ Android 原生基线验证。计划将 LECM 的 Minecraft Java 26.3 Rust 实现�
 - 验证任务实际执行 `python3 -m unittest discover -s tests -p test_android_release_audit.py`，7/7 测试通过；未生成 APK。
 - 新容器初始 Git 身份继承旧配置；本次容器内已修正并核实全局、作者及提交者身份。新容器仍需核验，不能据此宣称安装脚本永久生效。
 
+- 已提交手动 ARM64 检查工作流 `.github/workflows/android-arm64-check.yml`（`642dca4`），确认仅触发一次。GitHub Actions [#1](https://github.com/LEC216/LECM-Android/actions/runs/51022686935) 检出固定引擎成功，工具安装失败；Rust 检查步骤未执行。
+
 ## 进行中
 
-- ARM64 Android 原生编译基线，优先复用现有 Android 后端而非移植 SwiftUI/Metal。
+- ARM64 Android 原生编译基线，优先复用现有 Android 后端而非移植 SwiftUI/Metal。等待修正构建机配置。
 
 ## 卡点与待验证
 
 - 本次云容器缺少 Android SDK/NDK、Rust/Cargo、完整 JDK 等工具链。`python3 tools/android_build.py --abi arm64-v8a --check` 在查找 `Android/Sdk/build-tools` 时失败，未进入 Rust 编译。
+- Actions #1 使用 `ubuntu-latest` 实际解析为 Ubuntu 26.04，`sdkmanager: command not found`（退出码 127）；未进入 Rust 编译。此失败是 CI 环境准备错误，不能据此判断源码可编译性。
 - Android 资源下载、渲染、输入及真机兼容性均未实际验证。
 
 ## 下一步
 
-- 参考固定版本 `.github/workflows/android-source.yml` 的原生检查步骤，准备单一 `arm64-v8a` 手动 Linux CI，安装所需 SDK/NDK/Rust 工具链，运行 `tools/android_build.py --abi arm64-v8a --check --public`，成功后再考虑原生库和安全 APK 打包。CI 尚未建立或执行。
+- 固定使用带 Android SDK 的 Ubuntu 24.04 构建机，显式调用 SDK `cmdline-tools/latest/bin/sdkmanager` 并检查工具路径；修正后需经确认再手动运行一次 `tools/android_build.py --abi arm64-v8a --check --public`。成功后再考虑原生库与合规 APK 打包。
 - 遵守上游公开打包约束：不提交游戏资源、缓存、账号或签名密钥；公开 APK 仅含合法引擎及允许分发内容，原始资源由设备下载。
 
 ## 关键决定
 
 - Android 与 iOS 使用独立仓库、独立云环境、独立项目状态文件。
+- 官方上游 `horizon-rust/horizon` 作为参考；先跑通固定基线，再按实际需要引入上游修复。
 - 保留固定版本 MIT 许可、署名和第三方声明，并核对后续所引入代码许可；不直接照搬 iOS 平台代码。
 - GitHub 账号 LEC216，期望 Git 作者及提交者姓名为其实我也没上过学；提交前核实实际身份。
 - 不把源码测试、编译、APK 构建和真机运行混为一谈；不自动发布或上传。
