@@ -72,6 +72,10 @@ jobs:
           curl -fsSL --retry 3 https://services.gradle.org/distributions/gradle-8.14-bin.zip -o gradle.zip
           echo '61ad310d3c7d3e5da131b76bbf22b5a4c0786e9d892dae8c1658d4b484de3caa  gradle.zip' | sha256sum -c -
           unzip -q gradle.zip
+      - name: 固定构建期 Mojang 清单
+        run: |
+          git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0002-pin-prepare-manifest.patch"
+          git diff --check
       - name: 从官方源准备私有生成表
         run: python3 tools/android_prepare.py
       - name: 构建 ARM64 测试包并执行公开资源审计
