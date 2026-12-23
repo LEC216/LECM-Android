@@ -1,5 +1,9 @@
 # LECM-Android 项目状态
 
+## 2026-12-23 23:00 · 0.0.22 固定签名测试包完成
+
+- 源码提交 `748319270de5dfc87e7ec9a96d82c27357c7c714`（作者及提交者均核验为其实我也没上过学 <02.16@leclove.cn>）。[手动构建 #7](https://github.com/LEC216/LECM-Android/actions/runs/51358070601) 22:53 成功；预检、ARM64 Rust 与 Gradle、七模组校验、资源审计 7 项、预装用户数据保护 3 项、最终签名与上传全部通过。实际最终包名 `cn.leclove.lecm.android.preview`、minSdk 28、arm64-v8a、唯一固定签名证书 SHA256 `b03d0dee98b39b82386f125439691630a3c719f329f527eb64d8800d195012ec`，与 #6 一致。APK SHA256 `163a9e294fcaff5bb4893f5e4cccf38b40afe24444111b5371ca1be353fbe978`。[最终签名 ZIP](https://github.com/LEC216/LECM-Android/actions/runs/51358070601/artifacts/17673339227) 37,734,881 字节，SHA256 `447c5ff134e38b760600a070d2b8b82f07c4977cdfeec637b2bdd08852c26f2b`，2027-03-23 到期。已交付下载链接，用户确认看到、不需重复发送；未发布 Release；线上签名与包体日志核验通过，未独立复验最终 APK。冷启动、覆盖安装、首次档案、游戏进入、真实联网和模组效果仍待真机验证。用户要求切回项目一处理服务器镜像，安卓监控结束；不重复构建。
+
 ## 2026-12-23 22:02 · 全面对齐 iOS 0.0.22
 
 - 当前基线 Android main `893dd096e75730e7ce083ab5c7962de07a27ac6a`，iOS 参考 `1f5a1be8f2eb1c1cf884e9c32a3e399185b4c6e2`；两端同固定 Horizon `41bdb7d7c8aa518970ffbe54736bea37b8337c68`、Mod API 11。严格复用四个共同宿主补丁、两个光影修复补丁和七个完全相同的 Hmod；额外将 iOS 已有的统一视频设置、触控编辑工具栏、物品栏上移适配到 Android。保留原版许可、Galaxy Apache-2.0 和 AppleSkin MIT/NOTICE。
