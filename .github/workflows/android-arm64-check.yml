@@ -46,6 +46,8 @@ jobs:
           set -eu
           git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0004-lecm-launcher.patch"
           git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0004-lecm-launcher.patch"
+          git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0005-lecm-local-resources.patch"
+          git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0005-lecm-local-resources.patch"
           git diff --check
       - name: 安装 Android 工具链
         run: |

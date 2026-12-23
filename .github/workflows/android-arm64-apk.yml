@@ -1,5 +1,5 @@
 name: LECM Android ARM64 测试 APK
-run-name: LECM Android ARM64 Preview 固定签名
+run-name: LECM 安卓 ARM64 界面对齐测试（固定签名）
 
 'on':
   workflow_dispatch:
@@ -68,6 +68,8 @@ jobs:
           set -eu
           git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0004-lecm-launcher.patch"
           git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0004-lecm-launcher.patch"
+          git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0005-lecm-local-resources.patch"
+          git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0005-lecm-local-resources.patch"
           git diff --check
       - name: 安装 Android 工具链
         run: |
@@ -186,6 +188,7 @@ jobs:
           git apply --whitespace=error ../patches/0001-lecm-home-resources.patch
           git apply --whitespace=error ../patches/0003-lecm-offline-touch.patch
           git apply --whitespace=error ../patches/0004-lecm-launcher.patch
+          git apply --whitespace=error ../patches/0005-lecm-local-resources.patch
           sed -i "s/package: name='dev.horizon.android'/package: name='cn.leclove.lecm.android.preview'/" tools/check_android_release.py
           cp LICENSE THIRD_PARTY_NOTICES.md ../verified/
           font_license=crates/horizon-client/src/android/LauncherSC-OFL.txt
