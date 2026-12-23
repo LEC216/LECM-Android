@@ -1,5 +1,5 @@
 name: LECM Android ARM64 测试 APK
-run-name: LECM 安卓 0.0.22 四模组与 iOS 全面对齐测试（固定签名）
+run-name: LECM 安卓 0.0.22 真机适配与编译修复复验（固定签名）
 
 'on':
   workflow_dispatch:

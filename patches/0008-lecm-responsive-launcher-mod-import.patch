@@ -397,7 +397,7 @@
 -                }
 -            }
 +            let compact_hero = hero < 144.;
-+            let inset = if compact_hero { 12. } else { 24. };
++            let inset: f32 = if compact_hero { 12. } else { 24. };
 +            let small_font = if compact_hero { 12. } else { 13. };
 +            let subtitle_font = if compact_hero { 15. } else { 17. };
 +            let title_font = if compact_hero { 20. } else { 25. };
