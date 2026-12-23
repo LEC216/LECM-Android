@@ -1,0 +1,4000 @@
+diff --git a/crates/horizon-client/src/android/LauncherSC-OFL.txt b/crates/horizon-client/src/android/LauncherSC-OFL.txt
+new file mode 100644
+index 0000000..79a917b
+--- /dev/null
++++ b/crates/horizon-client/src/android/LauncherSC-OFL.txt
+@@ -0,0 +1,93 @@
++Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
++
++This Font Software is licensed under the SIL Open Font License, Version 1.1.
++This license is copied below, and is also available with a FAQ at:
++https://scripts.sil.org/OFL
++
++
++-----------------------------------------------------------
++SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
++-----------------------------------------------------------
++
++PREAMBLE
++The goals of the Open Font License (OFL) are to stimulate worldwide
++development of collaborative font projects, to support the font creation
++efforts of academic and linguistic communities, and to provide a free and
++open framework in which fonts may be shared and improved in partnership
++with others.
++
++The OFL allows the licensed fonts to be used, studied, modified and
++redistributed freely as long as they are not sold by themselves. The
++fonts, including any derivative works, can be bundled, embedded,
++redistributed and/or sold with any software provided that any reserved
++names are not used by derivative works. The fonts and derivatives,
++however, cannot be released under any other type of license. The
++requirement for fonts to remain under this license does not apply
++to any document created using the fonts or their derivatives.
++
++DEFINITIONS
++"Font Software" refers to the set of files released by the Copyright
++Holder(s) under this license and clearly marked as such. This may
++include source files, build scripts and documentation.
++
++"Reserved Font Name" refers to any names specified as such after the
++copyright statement(s).
++
++"Original Version" refers to the collection of Font Software components as
++distributed by the Copyright Holder(s).
++
++"Modified Version" refers to any derivative made by adding to, deleting,
++or substituting -- in part or in whole -- any of the components of the
++Original Version, by changing formats or by porting the Font Software to a
++new environment.
++
++"Author" refers to any designer, engineer, programmer, technical
++writer or other person who contributed to the Font Software.
++
++PERMISSION & CONDITIONS
++Permission is hereby granted, free of charge, to any person obtaining
++a copy of the Font Software, to use, study, copy, merge, embed, modify,
++redistribute, and sell modified and unmodified copies of the Font
++Software, subject to the following conditions:
++
++1) Neither the Font Software nor any of its individual components,
++in Original or Modified Versions, may be sold by itself.
++
++2) Original or Modified Versions of the Font Software may be bundled,
++redistributed and/or sold with any software, provided that each copy
++contains the above copyright notice and this license. These can be
++included either as stand-alone text files, human-readable headers or
++in the appropriate machine-readable metadata fields within text or
++binary files as long as those fields can be easily viewed by the user.
++
++3) No Modified Version of the Font Software may use the Reserved Font
++Name(s) unless explicit written permission is granted by the corresponding
++Copyright Holder. This restriction only applies to the primary font name as
++presented to the users.
++
++4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
++Software shall not be used to promote, endorse or advertise any
++Modified Version, except to acknowledge the contribution(s) of the
++Copyright Holder(s) and the Author(s) or with their explicit written
++permission.
++
++5) The Font Software, modified or unmodified, in part or in whole,
++must be distributed entirely under this license, and must not be
++distributed under any other license. The requirement for fonts to
++remain under this license does not apply to any document created
++using the Font Software.
++
++TERMINATION
++This license becomes null and void if any of the above conditions are
++not met.
++
++DISCLAIMER
++THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
++MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
++OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
++COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
++INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
++DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
++FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
++OTHER DEALINGS IN THE FONT SOFTWARE.
+diff --git a/crates/horizon-client/src/android/LauncherSC.ttf b/crates/horizon-client/src/android/LauncherSC.ttf
+new file mode 100644
+index 0000000000000000000000000000000000000000..295be64598e2bae2c9350078adfe39e27a5d5168
+GIT binary patch
+literal 101360
+zcmeFad0<mj8Yq6xy-Cw8Y13?N_C0B{Cr#3Q-<Nbr+jK82EfgqgfdWEVM36;6Km-95
+z6ai&XRNTj9+(w-l9Y;r<8JBS!9mjniCF%RlO;XCL@BQBUy?-8Xa`$t-?>paqzI!1M
+zK@chM!yuF;#s2cGF;7+zXzq4`K=GB04gOWX*^^A5dHV@MbWf$fwWRae+Up6lp$@Lk
+zYw+8gt@m~G!2VI_WtzXGxMle*v)2-6<704~F@0|Tf(gg*g9H)x0zt&SJhOjv0i1{a
+z=3Wci*qI~CXD~m$<97rhTtlFi)5AmkgZekl{0#k>;ksuSPQ+F--htymIMxo&UA!#+
+zo4HzoAY%!F_2kI>>HRm37rhS%0DROx=JqdJKqBIPxF7egoYy~h$o6dg90JYBglC)!
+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
+W#{3e-RyU&!+{~Z!=61AS;lBahNJ||6
+
+literal 0
+HcmV?d00001
+
+diff --git a/crates/horizon-client/src/android/catalog.rs b/crates/horizon-client/src/android/catalog.rs
+index 4e38706..b8b432a 100644
+--- a/crates/horizon-client/src/android/catalog.rs
++++ b/crates/horizon-client/src/android/catalog.rs
+@@ -26,9 +26,9 @@ pub enum RendererMode {
+ impl RendererMode {
+     pub fn label(self) -> &'static str {
+         match self {
+-            Self::Vulkan => "Vulkan / GPU batching",
+-            Self::OpenGl => "OpenGL ES / experimental",
+-            Self::VulkanCompatibility => "Vulkan / compatibility",
++            Self::Vulkan => "Vulkan 批处理",
++            Self::OpenGl => "OpenGL ES 实验版",
++            Self::VulkanCompatibility => "Vulkan 兼容模式",
+         }
+     }
+ }
+@@ -81,11 +81,11 @@ impl Orientation {
+     ];
+     pub fn label(self) -> &'static str {
+         match self {
+-            Self::Landscape => "Landscape (sensor)",
+-            Self::Portrait => "Portrait (sensor)",
+-            Self::ReverseLandscape => "Landscape (reversed)",
+-            Self::ReversePortrait => "Portrait (reversed)",
+-            Self::Auto => "Automatic rotation",
++            Self::Landscape => "横屏",
++            Self::Portrait => "竖屏",
++            Self::ReverseLandscape => "反向横屏",
++            Self::ReversePortrait => "反向竖屏",
++            Self::Auto => "自动旋转",
+         }
+     }
+     pub fn android_value(self) -> i32 {
+@@ -146,7 +146,7 @@ impl Config {
+ #[derive(Clone, Copy, PartialEq)]
+ pub enum Page {
+     Play,
+-    // Nested under Home, outside the six top-level tabs.
++    Servers,
+     Resources,
+     Mods,
+     Packs,
+@@ -155,23 +155,17 @@ pub enum Page {
+     Settings,
+ }
+ impl Page {
+-    pub const ALL: [Self; 6] = [
+-        Self::Play,
+-        Self::Mods,
+-        Self::Packs,
+-        Self::Shaders,
+-        Self::Installed,
+-        Self::Settings,
+-    ];
++    pub const ALL: [Self; 4] = [Self::Play, Self::Resources, Self::Servers, Self::Settings];
+     pub fn name(self) -> &'static str {
+         match self {
+-            Self::Play => "Home",
+-            Self::Resources => "Resources",
+-            Self::Mods => "Mods",
+-            Self::Packs => "Packs",
+-            Self::Shaders => "Shaders",
+-            Self::Installed => "Installed",
+-            Self::Settings => "Settings",
++            Self::Play => "主页",
++            Self::Resources => "资源",
++            Self::Servers => "服务器",
++            Self::Settings => "设置",
++            Self::Mods => "模组",
++            Self::Packs => "资源包",
++            Self::Shaders => "光影",
++            Self::Installed => "已安装",
+         }
+     }
+     pub fn is_catalog(self) -> bool {
+@@ -322,7 +316,7 @@ impl Catalog {
+                         && item.file == format!("{}.hmod", project.id)
+                 }))
+         {
+-            return Some("Installed".into());
++            return Some("已安装".into());
+         }
+         None
+     }
+@@ -332,9 +326,9 @@ impl Catalog {
+             .as_ref()
+             .is_some_and(|(source, id)| *source == project.source && *id == project.id)
+         {
+-            "Retry"
++            "重试"
+         } else {
+-            "Install"
++            "安装"
+         }
+     }
+     fn job(&mut self, status: &str, job: impl FnOnce() -> Result<Reply, String> + Send + 'static) {
+diff --git a/crates/horizon-client/src/android/chooser.rs b/crates/horizon-client/src/android/chooser.rs
+index b55286c..89c5d62 100644
+--- a/crates/horizon-client/src/android/chooser.rs
++++ b/crates/horizon-client/src/android/chooser.rs
+@@ -7,6 +7,7 @@ use crate::catalog::RendererMode;
+ use horizon_client::ui_theme::{Face, Ui, color};
+ 
+ pub(super) enum Kind {
++    Preference(super::options::OptionKey),
+     Aspect,
+     DisplayHz,
+     CacheBudget,
+@@ -40,8 +41,26 @@ impl Launcher {
+         };
+         let c = &self.catalog.config;
+         let (title, help, choices) = match kind {
++            Kind::Preference(k) => {
++                let current = self.preferences.as_ref().map(|s| k.value(s));
++                (
++                    k.title(),
++                    "修改会自动保存，下次启动游戏生效。",
++                    k.choices()
++                        .iter()
++                        .map(|&v| {
++                            (
++                                k.label(v),
++                                String::new(),
++                                Action::SetPreference(k, v),
++                                current == Some(v),
++                            )
++                        })
++                        .collect(),
++                )
++            }
+             Kind::Aspect => (
+-                "Aspect ratio",
++                "画面比例",
+                 "Fits the entire picture without stretching. Touch coordinates follow the picture. Portrait swaps width and height.",
+                 [
+                     crate::display::Aspect::Native,
+@@ -61,14 +80,14 @@ impl Launcher {
+                 .collect(),
+             ),
+             Kind::CacheBudget => (
+-                "Reusable RAM cache",
++                "内存缓存",
+                 "Decoded sounds (80%) and empty mesh buffers (20%). Recreated at the same quality. Smaller budgets can increase CPU work. Not total RAM/VRAM. Applies on next Play.",
+                 [0, 16, 32, 64, 128, 256]
+                     .into_iter()
+                     .map(|mib| {
+                         (
+                             if mib == 0 {
+-                                "Engine default (80 MiB)".into()
++                                "引擎默认 (80 MiB)".into()
+                             } else {
+                                 format!("{mib} MiB")
+                             },
+@@ -80,13 +99,13 @@ impl Launcher {
+                     .collect(),
+             ),
+             Kind::WorkerLimit => (
+-                "Chunk worker limit",
++                "区块工作线程上限",
+                 "Ceiling for generation and meshing workers, not all app threads. Lower values can reduce CPU contention but slow loading. Applies on next Play.",
+                 (0..=64u32)
+                     .map(|limit| {
+                         (
+                             if limit == 0 {
+-                                "No additional limit".into()
++                                "不额外限制".into()
+                             } else {
+                                 format!("{limit} worker(s)")
+                             },
+@@ -98,14 +117,14 @@ impl Launcher {
+                     .collect(),
+             ),
+             Kind::DisplayHz => (
+-                "Display refresh rate",
++                "屏幕刷新率",
+                 "An Android display preference, not a game FPS cap. Unsupported rates may be ignored.",
+                 crate::device_preferences::DISPLAY_RATES
+                     .into_iter()
+                     .map(|hz| {
+                         (
+                             if hz == 0 {
+-                                "System default".into()
++                                "系统默认".into()
+                             } else {
+                                 format!("{hz} Hz")
+                             },
+@@ -123,9 +142,9 @@ impl Launcher {
+                         (
+                             format!("{percent}%"),
+                             if percent == 100 {
+-                                "Native resolution".into()
++                                "原生分辨率".into()
+                             } else {
+-                                "Lower resolution for the whole picture".into()
++                                "降低整个画面的分辨率".into()
+                             },
+                             Action::ChooseRenderScale(crate::display::RenderScale::new(percent)),
+                             c.render_scale.percent() == percent,
+@@ -133,19 +152,15 @@ impl Launcher {
+                     })
+                     .collect();
+                 choices.push((
+-                    "Custom percentage...".into(),
+-                    "Enter a value from 25 to 100".into(),
++                    "自定义百分比".into(),
++                    "输入 25 至 100 之间的数值".into(),
+                     Action::Field("render_scale"),
+                     false,
+                 ));
+-                (
+-                    "Client resolution",
+-                    "Small screens retain a usable menu size.",
+-                    choices,
+-                )
++                ("渲染分辨率", "小屏幕保留菜单尺寸。", choices)
+             }
+             Kind::InputHost => (
+-                "Input mode",
++                "输入模式",
+                 "Mouse mode uses a physical keyboard. Touch mode keeps the Android keyboard.",
+                 crate::catalog::InputHost::ALL
+                     .into_iter()
+@@ -160,7 +175,7 @@ impl Launcher {
+                     .collect(),
+             ),
+             Kind::Orientation => (
+-                "Screen orientation",
++                "屏幕方向",
+                 "Applies to the launcher and game. Does not change touch bindings.",
+                 crate::catalog::Orientation::ALL
+                     .into_iter()
+@@ -175,23 +190,23 @@ impl Launcher {
+                     .collect(),
+             ),
+             Kind::Renderer => (
+-                "Rendering mode",
++                "渲染模式",
+                 "Uses the system GPU driver. Applies on the next game launch.",
+                 vec![
+                     (
+-                        "OpenGL ES / experimental".into(),
++                        "OpenGL ES 实验版".into(),
+                         "For older GPUs. Requires ES 3.0+ and sufficient driver limits.".into(),
+                         Action::ChooseRenderer(RendererMode::OpenGl),
+                         c.renderer == RendererMode::OpenGl,
+                     ),
+                     (
+-                        "Vulkan / GPU batching".into(),
++                        "Vulkan 批处理".into(),
+                         "Groups terrain draws and enables supported GPU culling.".into(),
+                         Action::ChooseRenderer(RendererMode::Vulkan),
+                         c.renderer == RendererMode::Vulkan,
+                     ),
+                     (
+-                        "Vulkan / compatibility".into(),
++                        "Vulkan 兼容模式".into(),
+                         "Direct terrain draws for drivers with missing or transparent blocks."
+                             .into(),
+                         Action::ChooseRenderer(RendererMode::VulkanCompatibility),
+@@ -222,11 +237,11 @@ impl Launcher {
+                     .into_iter()
+                     .map(|id| {
+                         (
+-                            format!("Profile {id}"),
++                            format!("档案 {id}"),
+                             if id == 0 {
+-                                "Default profile".into()
++                                "默认档案".into()
+                             } else {
+-                                "Separate saves, mods and packs".into()
++                                "独立存档、模组和资源包".into()
+                             },
+                             Action::ChooseProfile(id),
+                             id == c.profile,
+@@ -235,17 +250,13 @@ impl Launcher {
+                     .collect();
+                 if let Some(id) = next {
+                     choices.push((
+-                        "Create profile".into(),
+-                        format!("Create Profile {id}"),
++                        "新建游戏档案".into(),
++                        format!("创建档案 {id}"),
+                         Action::ChooseProfile(id),
+                         false,
+                     ));
+                 }
+-                (
+-                    "Choose profile",
+-                    "Each profile keeps its own game settings and saves.",
+-                    choices,
+-                )
++                ("选择游戏档案", "各档案独立保存游戏设置和世界。", choices)
+             }
+         };
+         self.chooser = Some(Chooser {
+@@ -260,22 +271,22 @@ impl Launcher {
+ impl Chooser {
+     pub(super) fn confirm_delete(name: String) -> Self {
+         Self {
+-            title: "Remove add-on?",
+-            help: "Deletes only the selected file from this profile. This cannot be undone.",
++            title: "移除内容？",
++            help: "仅删除当前档案的所选文件，无法撤销。",
+             device: Some(name),
+             choices: vec![
+                 (
+-                    "Remove".into(),
++                    "移除".into(),
+                     String::new(),
+                     Action::ConfirmDeleteLocal,
+                     false,
+                 ),
+-                ("Cancel".into(), String::new(), Action::Dismiss, true),
++                ("取消".into(), String::new(), Action::Dismiss, true),
+             ],
+             scroll: 0.0,
+         }
+     }
+-    pub(super) fn navigation(&self, width: f32) -> Vec<([f32; 4], Action)> {
++    pub(super) fn navigation(&self, width: f32, height: f32) -> Vec<([f32; 4], Action)> {
+         self.choices
+             .iter()
+             .enumerate()
+@@ -283,7 +294,7 @@ impl Chooser {
+                 (
+                     [
+                         32.0,
+-                        137.0 + i as f32 * 84.0 - self.scroll,
++                        self.viewport(height)[0] + i as f32 * 84.0 - self.scroll,
+                         width - 64.0,
+                         76.0,
+                     ],
+@@ -293,27 +304,46 @@ impl Chooser {
+             .collect()
+     }
+     pub(super) fn viewport(&self, height: f32) -> [f32; 3] {
++        let top = if height < 360. { 52. } else { 137. };
++        let bottom = height - 62.;
+         [
+-            137.0,
+-            height - 100.0,
+-            (self.choices.len() as f32 * 84.0 - (height - 237.0)).max(0.0),
++            top,
++            bottom,
++            (self.choices.len() as f32 * 84. - (bottom - top)).max(0.),
+         ]
+     }
+     pub fn draw(&mut self, ui: &mut Ui, targets: &mut Vec<([f32; 4], Action)>) {
+         let (w, h) = (ui.w, ui.h);
+         targets.clear();
+-        ui.rounded(0.0, 0.0, w, h, 0.0, color::BG);
+-        ui.text(Face::Medium, 28.0, 32.0, 35.0, color::TEXT, self.title);
+-        ui.text(Face::Regular, 15.0, 32.0, 85.0, color::MUTED, self.help);
++        ui.rounded(0., 0., w, h, 0., super::pages::CANVAS);
++        ui.text(Face::Launcher, 22., 32., 12., color::TEXT, self.title);
++        if h >= 360. {
++            ui.text(
++                Face::Launcher,
++                15.,
++                32.,
++                62.,
++                color::MUTED,
++                &ui.fit_text(Face::Launcher, 15., self.help, w - 64.),
++            );
++        }
+         if let Some(device) = &self.device {
+-            ui.text(Face::Regular, 13.0, 32.0, 111.0, color::MUTED, device);
++            ui.text(
++                Face::Launcher,
++                13.,
++                if h >= 360. { 32. } else { 172. },
++                if h >= 360. { 101. } else { 16. },
++                color::MUTED,
++                &ui.fit_text(
++                    Face::Launcher,
++                    13.,
++                    &ui.launcher_label(device),
++                    w - if h >= 360. { 64. } else { 204. },
++                ),
++            );
+         }
+-        let top = 137.0;
+-        let bottom = h - 100.0;
+-        self.scroll = self.scroll.clamp(
+-            0.0,
+-            (self.choices.len() as f32 * 84.0 - (bottom - top)).max(0.0),
+-        );
++        let [top, bottom, max] = self.viewport(h);
++        self.scroll = self.scroll.clamp(0., max);
+         for (i, (label, detail, action, selected)) in self.choices.iter().enumerate() {
+             let y = top + i as f32 * 84.0 - self.scroll;
+             if y < top || y + 76.0 > bottom {
+@@ -324,16 +354,23 @@ impl Chooser {
+             if *selected {
+                 ui.rounded(40.0, y + 16.0, 10.0, 10.0, 5.0, color::TEXT);
+             }
+-            ui.text(Face::Medium, 19.0, 80.0, y + 8.0, color::TEXT, label);
+-            ui.text(Face::Regular, 14.0, 80.0, y + 40.0, color::MUTED, detail);
++            ui.text(Face::Launcher, 19.0, 80.0, y + 8.0, color::TEXT, label);
++            ui.text(
++                Face::Launcher,
++                14.0,
++                80.0,
++                y + 40.0,
++                color::MUTED,
++                &ui.fit_text(Face::Launcher, 14., detail, w - 100.),
++            );
+             ui.rounded(32.0, y + 75.0, w - 64.0, 1.0, 0.0, color::BORDER);
+             targets.push(([32.0, y, w - 64.0, 76.0], *action));
+         }
+         button(
+             ui,
+             targets,
+-            [32.0, h - 78.0, 160.0, 44.0],
+-            "Cancel",
++            [32.0, h - 54.0, 160.0, 44.0],
++            "取消",
+             Action::Dismiss,
+             false,
+         );
+diff --git a/crates/horizon-client/src/android/launcher.rs b/crates/horizon-client/src/android/launcher.rs
+index 35a2b5c..e56f025 100644
+--- a/crates/horizon-client/src/android/launcher.rs
++++ b/crates/horizon-client/src/android/launcher.rs
+@@ -7,6 +7,8 @@ mod chooser;
+ mod gesture;
+ #[path = "login.rs"]
+ mod login;
++#[path = "launcher_options.rs"]
++mod options;
+ #[path = "launcher_pages.rs"]
+ mod pages;
+ use horizon_client::{
+@@ -28,6 +30,7 @@ use winit::{
+ };
+ 
+ pub(super) struct Launcher {
++    preferences: Option<Box<horizon_client::settings::Settings>>,
+     home: PathBuf,
+     controller_edges: horizon_client::gamepad::Edges,
+     controller_repeat: Option<(horizon_client::gamepad::Button, Instant, bool)>,
+@@ -50,6 +53,7 @@ pub(super) struct Launcher {
+     drag: Option<gesture::Drag>,
+     chooser: Option<chooser::Chooser>,
+     exit_confirmation: bool,
++    join_target: Option<String>,
+     login: login::Login,
+     session_worker: Option<mpsc::Receiver<std::result::Result<Option<PathBuf>, String>>>,
+     session_ready: bool,
+@@ -84,6 +88,7 @@ impl Launcher {
+         crate::configure_input_mode(catalog.config.input_host);
+         crate::device_runtime::configure(catalog.config.device);
+         Self {
++            preferences: None,
+             home,
+             controller_edges: Default::default(),
+             controller_repeat: None,
+@@ -106,6 +111,7 @@ impl Launcher {
+             drag: None,
+             chooser: None,
+             exit_confirmation: false,
++            join_target: None,
+             login: login::Login::new(),
+             session_worker: None,
+             session_ready: false,
+@@ -218,14 +224,25 @@ impl Launcher {
+ 
+     fn request_back(&mut self) {
+         crate::platform::hide();
+-        if self.exit_confirmation {
++        if self.join_target.take().is_some() {
++            // Back cancels joining without dispatching Play.
++        } else if self.exit_confirmation {
+             self.exit_confirmation = false;
+         } else if self.login.visible {
+             self.login.hide();
+         } else if self.chooser.take().is_some() {
+             // Back dismisses the current dialog, including the exit question.
+         } else if self.catalog.editing.take().is_none() {
+-            self.exit_confirmation = true;
++            if self.catalog.page.is_catalog() || self.catalog.page == Page::Installed {
++                self.catalog.page = Page::Resources;
++                self.catalog.scroll = 0.;
++                self.catalog.browse(&self.home);
++            } else if self.catalog.page != Page::Play {
++                self.catalog.page = Page::Play;
++                self.catalog.scroll = 0.;
++            } else {
++                self.exit_confirmation = true;
++            }
+         }
+         self.focus = None;
+         self.pending_focus = self.exit_confirmation.then_some(pages::Action::Dismiss);
+@@ -239,6 +256,7 @@ impl Launcher {
+ 
+     fn action(&mut self, events: &ActiveEventLoop) -> Result<()> {
+         if self.exit_confirmation
++            || self.join_target.is_some()
+             || self.chooser.is_some()
+             || self.worker.is_some()
+             || self.session_worker.is_some()
+@@ -673,6 +691,8 @@ impl Launcher {
+                 }
+             } else if b == Button::South {
+                 self.activate(events)?;
++            } else if b == Button::East && self.join_target.is_some() {
++                self.request_back();
+             } else if b == Button::East {
+                 crate::platform::hide();
+                 self.catalog.editing = None;
+diff --git a/crates/horizon-client/src/android/launcher_options.rs b/crates/horizon-client/src/android/launcher_options.rs
+new file mode 100644
+index 0000000..ed52fc5
+--- /dev/null
++++ b/crates/horizon-client/src/android/launcher_options.rs
+@@ -0,0 +1,98 @@
++// Only change the selected launcher preference. Never reserialize game saves or
++// replace a malformed touch layout with defaults.
++use horizon_client::settings::Settings;
++use std::{fs, path::Path};
++#[derive(Clone, Copy, PartialEq)]
++pub(super) enum OptionKey {
++    Render,
++    Simulation,
++    Frames,
++    Sync,
++    Overall,
++    Horizontal,
++    Vertical,
++}
++use OptionKey::*;
++impl OptionKey {
++    pub fn title(self) -> &'static str {
++        match self {
++            Render => "渲染距离",
++            Simulation => "模拟距离",
++            Frames => "帧率上限",
++            Sync => "垂直同步",
++            Overall => "总灵敏度",
++            Horizontal => "水平灵敏度",
++            Vertical => "垂直灵敏度",
++        }
++    }
++    pub fn choices(self) -> &'static [i32] {
++        match self {
++            Render => &[2, 4, 6, 8, 10, 12, 16, 20, 24, 32],
++            Simulation => &[5, 6, 8, 10, 12, 16, 20, 24, 32],
++            Frames => &[20, 30, 40, 50, 60, 90, 120, 260],
++            Sync => &[0, 1],
++            _ => &[25, 50, 75, 100, 125, 150, 175, 200],
++        }
++    }
++    pub fn value(self, s: &Settings) -> i32 {
++        match self {
++            Render => s.render_distance,
++            Simulation => s.simulation_distance,
++            Frames => s.max_fps as i32,
++            Sync => s.vsync as i32,
++            Overall => (s.touch.sensitivity * 100.).round() as i32,
++            Horizontal => (s.touch.sensitivity_horizontal * 100.).round() as i32,
++            Vertical => (s.touch.sensitivity_vertical * 100.).round() as i32,
++        }
++    }
++    pub fn label(self, v: i32) -> String {
++        match self {
++            Render | Simulation => format!("{v} 区块"),
++            Frames => format!("{v} 帧"),
++            Sync => if v == 0 { "关闭" } else { "开启" }.into(),
++            _ => format!("{v}%"),
++        }
++    }
++    pub fn save(self, dir: &Path, v: i32) -> super::Result<()> {
++        let (file, key) = match self {
++            Render => ("options.txt", "renderDistance"),
++            Simulation => ("options.txt", "simulationDistance"),
++            Frames => ("options.txt", "maxFps"),
++            Sync => ("options.txt", "enableVsync"),
++            Overall => ("horizon-touch.json", "sensitivity"),
++            Horizontal => ("horizon-touch.json", "sensitivity_horizontal"),
++            Vertical => ("horizon-touch.json", "sensitivity_vertical"),
++        };
++        fs::create_dir_all(dir)?;
++        let path = dir.join(file);
++        let original = match fs::read_to_string(&path) {
++            Ok(s) => Some(s),
++            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
++            Err(e) => return Err(e.into()),
++        };
++        let data = if file == "options.txt" {
++            let mut text = String::new();
++            for line in original.as_deref().unwrap_or_default().lines() {
++                if !line.split_once(':').is_some_and(|(k, _)| k == key) {
++                    text.push_str(line);
++                    text.push('\n');
++                }
++            }
++            let value = if self == Sync {
++                (v != 0).to_string()
++            } else {
++                v.to_string()
++            };
++            format!("{text}{key}:{value}\n")
++        } else {
++            let mut layout: serde_json::Map<String, serde_json::Value> =
++                serde_json::from_str(original.as_deref().unwrap_or("{}"))?;
++            layout.insert(key.into(), serde_json::json!(v as f64 / 100.));
++            serde_json::to_string_pretty(&layout)?
++        };
++        let temp = dir.join(format!("{file}.lecm-part"));
++        fs::write(&temp, data)?;
++        fs::rename(temp, path)?;
++        Ok(())
++    }
++}
+diff --git a/crates/horizon-client/src/android/launcher_pages.rs b/crates/horizon-client/src/android/launcher_pages.rs
+index 86bf207..34b1f1b 100644
+--- a/crates/horizon-client/src/android/launcher_pages.rs
++++ b/crates/horizon-client/src/android/launcher_pages.rs
+@@ -22,6 +22,7 @@ pub(super) enum Action {
+     DeleteLocal(usize),
+     ConfirmDeleteLocal,
+     ConfirmExit,
++    ConfirmJoin,
+     Next,
+     Previous,
+     Profile,
+@@ -36,6 +37,9 @@ pub(super) enum Action {
+     CancelLogin,
+     ReviewApp,
+     Repository,
++    Website,
++    Preference(options::OptionKey),
++    SetPreference(options::OptionKey, i32),
+     SignOut,
+     LoginLink,
+     CloseLogin,
+@@ -68,7 +72,7 @@ pub(super) enum Action {
+ 
+ // LECMApp.swift home palette, scoped to the launcher.
+ const EMBER: u32 = color::hex(0xfc8c47, 255);
+-const CANVAS: u32 = color::hex(0x170f0d, 255);
++pub(super) const CANVAS: u32 = color::hex(0x170f0d, 255);
+ const PANEL: u32 = color::hex(0x2b1c17, 255);
+ 
+ pub(super) fn button(
+@@ -79,34 +83,42 @@ pub(super) fn button(
+     action: Action,
+     accent: bool,
+ ) {
++    let label = ui.launcher_label(label);
++    let label = label.as_str();
+     let [x, y, w, h] = rect;
+     ui.rounded(
+         x,
+         y,
+         w,
+         h,
+-        2.0,
+-        if accent { color::ACCENT } else { color::RAISED },
++        12.0,
++        if accent {
++            EMBER
++        } else if matches!(action, Action::Page(_) | Action::Account) {
++            PANEL
++        } else {
++            color::hex(0x402b22, 255)
++        },
+     );
+     let padding = (w * 0.12).clamp(4.0, 12.0);
+     let base = if w < 80.0 { 13.0 } else { 16.0 };
+     let font = if matches!(action, Action::Page(_)) {
+-        (base * ((w - 2.0 * padding) / ui.measure(Face::Medium, base, label).max(1.0)).min(1.0))
++        (base * ((w - 2.0 * padding) / ui.measure(Face::Launcher, base, label).max(1.0)).min(1.0))
+             .max(9.0)
+     } else {
+         base
+     };
+-    let label = ui.fit_text(Face::Medium, font, label, w - 2.0 * padding);
++    let label = ui.fit_text(Face::Launcher, font, label, w - 2.0 * padding);
+     ui.text(
+-        Face::Medium,
++        Face::Launcher,
+         font,
+-        x + padding,
+-        y + 11.0,
+-        if accent {
+-            color::ON_ACCENT
++        if matches!(action, Action::Play | Action::Page(_)) {
++            x + (w - ui.measure(Face::Launcher, font, &label)) * 0.5
+         } else {
+-            color::TEXT
++            x + padding
+         },
++        y + (h - font) * 0.5 - 2.,
++        if accent { CANVAS } else { color::TEXT },
+         &label,
+     );
+     targets.push((rect, action));
+@@ -120,12 +132,12 @@ fn toggle(
+ ) {
+     let [x, y, w, h] = rect;
+     ui.text(
+-        Face::Regular,
++        Face::Launcher,
+         14.0,
+         x,
+         y + 11.0,
+         color::TEXT,
+-        if on { "On" } else { "Off" },
++        if on { "开启" } else { "关闭" },
+     );
+     ui.rounded(
+         x + w - 52.0,
+@@ -145,6 +157,73 @@ fn toggle(
+     );
+     targets.push(([x, y, w, h], action));
+ }
++// The address must be visible in full before a user can authorize joining.
++fn join_dialog(ui: &mut Ui, targets: &mut Vec<([f32; 4], Action)>, bounds: [f32; 4], server: &str) {
++    let [left, top, w, h] = bounds;
++    targets.clear();
++    let width = (w - 24.).min(600.);
++    let x = left + (w - width) * 0.5;
++    let address = ui.launcher_label(server);
++    let mut lines = vec![String::new()];
++    let mut used = 0.;
++    for ch in address.chars() {
++        let advance = ui.measure(Face::Launcher, 16., &ch.to_string());
++        if used + advance > width - 40. {
++            lines.push(String::new());
++            used = 0.;
++        }
++        lines.last_mut().unwrap().push(ch);
++        used += advance;
++        if lines.len() > 12 {
++            break;
++        }
++    }
++    let fits = lines.len() <= 12 && h >= 128. + lines.len() as f32 * 24.;
++    if !fits {
++        lines = vec!["地址过长，请返回检查或旋转屏幕。".into()];
++    }
++    let height = 116. + lines.len() as f32 * 24.;
++    let y = top + (h - height) * 0.5;
++    ui.rounded(x, y, width, height, 16., PANEL);
++    ui.text(
++        Face::Launcher,
++        20.,
++        x + 18.,
++        y + 12.,
++        EMBER,
++        "确认加入服务器？",
++    );
++    for (i, line) in lines.iter().enumerate() {
++        ui.text(
++            Face::Launcher,
++            16.,
++            x + 18.,
++            y + 46. + i as f32 * 24.,
++            color::TEXT,
++            line,
++        );
++    }
++    let bw = (width - 46.) / 2.;
++    button(
++        ui,
++        targets,
++        [x + 16., y + height - 60., bw, 44.],
++        "取消",
++        Action::Dismiss,
++        false,
++    );
++    if fits {
++        button(
++            ui,
++            targets,
++            [x + 30. + bw, y + height - 60., bw, 44.],
++            "确认加入",
++            Action::ConfirmJoin,
++            true,
++        );
++    }
++}
++
+ impl Launcher {
+     /// The same spatial focus algorithm as the game's controller menus.
+     pub(super) fn navigate(&mut self, key: &KeyEvent) -> bool {
+@@ -218,10 +297,13 @@ impl Launcher {
+         let mut ui = Ui::mobile(&gui.atlas, &mut b, (0.0, 0.0));
+         // OEM navigation bars can remain visible even in fullscreen (keypad phones).
+         // Inset the launcher layout only; keep surface and input coordinates intact.
++        let (mut inset_x, mut inset_y) = (0f32, 0f32);
+         if let Some(window) = &self.window {
+             use winit::platform::android::WindowExtAndroid;
+             let rect = window.content_rect();
+             let input = winit::platform::android::native_input_scale();
++            inset_x = (rect.left as f32 * input[0] as f32 / ui.density).max(0.);
++            inset_y = (rect.top as f32 * input[1] as f32 / ui.density).max(0.);
+             if rect.bottom > 0 {
+                 ui.h = ui.h.min(rect.bottom as f32 * input[1] as f32 / ui.density);
+             }
+@@ -233,258 +315,333 @@ impl Launcher {
+             ui.h = ui.h.min(bottom as f32 / ui.density);
+         }
+         let (w, h) = (ui.w, ui.h);
+-        let home = matches!(self.catalog.page, Page::Play | Page::Resources);
+-        let background = if home { CANVAS } else { color::BG };
++        let page = self.catalog.page;
+         let scale = ui.density / ui.batch.scale;
+         ui.batch
+-            .fill(&gui.atlas, 0.0, 0.0, w * scale, h * scale, background);
+-        ui.text(
+-            Face::Medium,
+-            if w < 400.0 {
+-                20.0
+-            } else if w < 700.0 {
+-                24.0
+-            } else {
+-                32.0
+-            },
+-            32.0,
+-            if w < 700.0 { 12.0 } else { 28.0 },
+-            if home { EMBER } else { color::TEXT },
+-            "LECM / Android",
+-        );
+-        button(
+-            &mut ui,
+-            &mut self.targets,
+-            [
+-                if w < 700.0 { 32.0 } else { w - 320.0 },
+-                if w < 700.0 { 47.0 } else { 24.0 },
+-                if w < 700.0 { w - 64.0 } else { 288.0 },
+-                if w < 700.0 { 34.0 } else { 46.0 },
+-            ],
+-            &self.login.status(&self.catalog.config.name),
+-            Action::Account,
+-            self.login.signed_in,
+-        );
+-        let tabs = Page::ALL.len() as f32;
+-        let tab_margin = if w < 700.0 { 16.0 } else { 32.0 };
+-        let tab_width = (w - 2.0 * tab_margin) / tabs;
+-        for (i, page) in Page::ALL.iter().enumerate() {
+-            let x = tab_margin + i as f32 * tab_width;
++            .fill(&gui.atlas, 0., 0., w * scale, h * scale, CANVAS);
++        let compact = w < 700.;
++        let margin = if compact { 20. } else { 32. };
++        let w = w - inset_x;
++        let nav_y = h - 58.;
++        let short = nav_y - inset_y < 300.;
++        let top = inset_y + if short { 8. } else { 66. };
++        let status = self.error.as_deref().unwrap_or(&self.catalog.status);
++        let bottom = nav_y - if status.is_empty() || short { 8. } else { 50. };
++        let width = (w - margin * 2.).min(860.);
++        let left = inset_x + (w - width) / 2.;
++        let active = if page.is_catalog() || page == Page::Installed {
++            Page::Resources
++        } else {
++            page
++        };
++        if !short {
++            ui.text(
++                Face::Launcher,
++                16.,
++                left,
++                inset_y + 21.,
++                EMBER,
++                "LECM / 开发预览",
++            );
++            let account = self.login.status(&self.catalog.config.name);
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [x, 88.0, tab_width - 4.0, 42.0],
+-                if w < 700.0 {
+-                    match page {
+-                        Page::Installed => "Files",
+-                        Page::Settings => "Setup",
+-                        _ => page.name(),
+-                    }
+-                } else {
+-                    page.name()
+-                },
+-                Action::Page(*page),
+-                *page == self.catalog.page || (home && *page == Page::Play),
++                [left + width * 0.51, inset_y + 12., width * 0.49, 42.],
++                &account,
++                Action::Account,
++                false,
+             );
+         }
+-        let compact = w < 700.0;
+-        let page = self.catalog.page;
+-        if home {
++        let tab = width / 4.;
++        for (i, p) in Page::ALL.into_iter().enumerate() {
++            button(
++                &mut ui,
++                &mut self.targets,
++                [left + i as f32 * tab, nav_y, tab - 5., 48.],
++                p.name(),
++                Action::Page(p),
++                p == active,
++            );
++        }
++        if matches!(page, Page::Play | Page::Resources | Page::Servers) {
+             use horizon_client::official_install::InstallStage;
+-            let installed = horizon_client::official_install::ready(&self.home);
+-            let installing = self.worker.is_some();
++            let ready = horizon_client::official_install::ready(&self.home);
+             let progress = *self.install.lock().unwrap();
+-            let resources = page == Page::Resources;
+-            let top = 144.0;
+-            let card_height = if installing || h < 520.0 { 86.0 } else { 156.0 };
+-            ui.rounded(16.0, top, w - 32.0, card_height, 16.0, PANEL);
+-            let title = if resources || installing {
+-                "Resources"
++            let installing = self.worker.is_some();
++            let server = &self.catalog.config.server;
++
++            let hero = if page == Page::Play {
++                (bottom - top - 72.).clamp(96., 220.)
++            } else if short {
++                60.
+             } else {
+-                "Play"
++                96.
+             };
+-            ui.text(
+-                Face::SemiBold,
+-                28.0,
+-                32.0,
+-                top + card_height - 76.0,
+-                color::TEXT,
+-                title,
+-            );
+-            ui.text(
+-                Face::Medium,
+-                16.0,
+-                32.0,
+-                top + card_height - 36.0,
+-                EMBER,
+-                "Minecraft Java 26.3",
+-            );
+-            if installing {
+-                let current = InstallStage::ALL
+-                    .iter()
+-                    .position(|s| *s == progress.stage)
+-                    .unwrap_or(0);
+-                let row_height = ((h - 360.0) / InstallStage::ALL.len() as f32).clamp(25.0, 40.0);
+-                if h >= 620.0 {
+-                    for (index, stage) in InstallStage::ALL.iter().enumerate() {
+-                        let y = top + 90.0 + index as f32 * row_height;
+-                        let label = if index < current {
+-                            format!("{:02}  {}  - done", index + 1, stage.label())
++            let rows = if page == Page::Resources {
++                if compact { 5. } else { 3. }
++            } else {
++                2.
++            };
++            let maximum = (top + hero + rows * 72. + 8. - bottom).max(0.);
++            self.catalog.scroll = self.catalog.scroll.clamp(0., maximum);
++            self.list_view = Some([top, bottom, maximum]);
++            if page == Page::Servers && self.catalog.editing == Some("server") {
++                self.catalog.scroll = (top + hero + 66. - bottom).clamp(0., maximum);
++            }
++            let y = top - self.catalog.scroll;
++            let (title, sub, detail) = match page {
++                Page::Play => ("游玩", "Minecraft: Java Edition", "目标版本  26.3"),
++                Page::Resources => (
++                    "游戏资源",
++                    "游戏下载  /  Minecraft Java 26.3",
++                    "下载并校验官方文件，请保持应用在前台。",
++                ),
++                _ => (
++                    "服务器",
++                    "Minecraft Java 服务器地址",
++                    "暂不支持状态查询。清空地址恢复单人游戏。",
++                ),
++            };
++            let resource = page == Page::Resources;
++            if resource {
++                let a = y.max(top);
++                let b = (y + hero + 76.).min(bottom);
++                if b > a {
++                    ui.rounded(left, a, width, b - a, ((b - a) / 2.).min(18.), PANEL);
++                }
++            }
++            if y >= top && y + hero <= bottom {
++                if !resource {
++                    ui.rounded(left, y, width, hero, 18., PANEL);
++                }
++                let ty = y + (hero - 91.).max(0.);
++                if page == Page::Play && hero >= 212. {
++                    // Draw a stepped sunset using only launcher primitives.
++                    let unit = (width - 32.) / 24.;
++                    ui.rounded(left + width * 0.69, y + 21., 38., 38., 2., EMBER);
++                    for (i, level) in [
++                        1, 1, 2, 3, 3, 2, 2, 1, 1, 2, 3, 4, 4, 3, 2, 2, 1, 2, 2, 3, 4, 5, 4, 3,
++                    ]
++                    .into_iter()
++                    .enumerate()
++                    {
++                        let x = left + 16. + i as f32 * unit;
++                        let height = level as f32 * 12.;
++                        ui.rounded(
++                            x,
++                            y + 110. - height,
++                            unit,
++                            height,
++                            0.,
++                            color::hex(0x773921, 255),
++                        );
++                        ui.rounded(
++                            x,
++                            y + 110. - height,
++                            unit,
++                            4.,
++                            0.,
++                            color::hex(0xbb6033, 255),
++                        );
++                        let near = (1 + ((i as i32 - 12).abs() / 5)) as f32 * 10.;
++                        ui.rounded(
++                            x,
++                            y + 114. - near,
++                            unit,
++                            near,
++                            0.,
++                            color::hex(0x46241a, 255),
++                        );
++                    }
++                }
++                ui.text(Face::Launcher, 25., left + 16., ty, color::TEXT, title);
++                ui.text(Face::Launcher, 17., left + 16., ty + 34., color::TEXT, sub);
++                if hero >= 96. {
++                    ui.text(
++                        Face::Launcher,
++                        13.,
++                        left + 16.,
++                        ty + 60.,
++                        EMBER,
++                        &ui.fit_text(Face::Launcher, 13., detail, width - 32.),
++                    );
++                }
++            }
++            let first = y + hero + 12.;
++            let pad = if resource { 12. } else { 0. };
++            let primary = [left + pad, first, width - 2. * pad, 54.];
++            if installing && page != Page::Servers {
++                if first >= top && first + 54. <= bottom {
++                    let fraction =
++                        if matches!(progress.stage, InstallStage::Download) && progress.total > 0 {
++                            Some((progress.done as f64 / progress.total as f64).clamp(0., 1.))
+                         } else {
+-                            format!("{:02}  {}", index + 1, stage.label())
++                            None
+                         };
+-                        ui.text(
+-                            Face::Regular,
+-                            16.0,
+-                            32.0,
+-                            y,
+-                            if index == current {
+-                                color::TEXT
+-                            } else {
+-                                color::MUTED
+-                            },
+-                            &label,
++                    let stage = match progress.stage {
++                        InstallStage::Metadata => "正在获取清单",
++                        InstallStage::Download => "正在下载",
++                        InstallStage::Extract => "正在解压",
++                        InstallStage::WorldData => "正在准备资源",
++                        InstallStage::Finalize => "正在完成校验",
++                    };
++                    ui.rounded(primary[0], first, primary[2], 54., 12., CANVAS);
++                    let mut label = stage.to_owned();
++                    if let Some(f) = fraction {
++                        let fill = primary[2] * f as f32;
++                        if fill >= 1. {
++                            ui.rounded(
++                                primary[0],
++                                first,
++                                fill,
++                                54.,
++                                (fill / 2.).min(12.),
++                                color::hex(0x994419, 255),
++                            );
++                        }
++                        label = format!(
++                            "{stage}  {}%  /  {:.1} MiB",
++                            (f * 100.).floor(),
++                            progress.total as f64 / 1048576.
+                         );
+                     }
+-                } else if h >= 470.0 {
+                     ui.text(
+-                        Face::Regular,
+-                        18.0,
+-                        32.0,
+-                        top + 100.0,
++                        Face::Launcher,
++                        16.,
++                        primary[0] + 10.,
++                        first + 15.,
+                         color::TEXT,
+-                        progress.stage.label(),
+-                    );
+-                    ui.text(
+-                        Face::Regular,
+-                        15.0,
+-                        32.0,
+-                        top + 138.0,
+-                        color::MUTED,
+-                        &format!("Step {} of {}", current + 1, InstallStage::ALL.len()),
++                        &ui.fit_text(Face::Launcher, 16., &label, primary[2] - 20.),
+                     );
+                 }
+-                let fraction = if progress.total > 0 {
+-                    progress.done as f32 / progress.total as f32
+-                } else {
+-                    0.0
+-                };
+-                let overall =
+-                    (current as f32 + fraction.clamp(0.0, 1.0)) / InstallStage::ALL.len() as f32;
+-                let bar_y = h - 124.0;
+-                ui.rounded(32.0, bar_y, w - 64.0, 4.0, 2.0, color::RAISED);
+-                if overall > 0.0 {
+-                    ui.rounded(32.0, bar_y, (w - 64.0) * overall, 4.0, 2.0, EMBER);
++            }
++            let mut card = |rect: [f32; 4], label: &str, action, accent| {
++                self.list_targets.push((rect, action));
++                if rect[1] >= top && rect[1] + rect[3] <= bottom {
++                    button(&mut ui, &mut self.targets, rect, label, action, accent);
+                 }
+-                let detail = match progress.stage {
+-                    InstallStage::Download => format!(
+-                        "{:.1} / {:.1} MiB  - verified downloads",
+-                        progress.done as f64 / 1048576.0,
+-                        progress.total as f64 / 1048576.0
+-                    ),
+-                    _ => "Keep LECM open. Downloads are saved for retry.".into(),
+-                };
+-                ui.text(
+-                    Face::Regular,
+-                    14.0,
+-                    32.0,
+-                    bar_y + 12.0,
+-                    color::MUTED,
+-                    &ui.fit_text(Face::Regular, 14.0, &detail, w - 64.0),
+-                );
+-                ui.text(
+-                    Face::Medium,
+-                    16.0,
+-                    32.0,
+-                    h - 78.0,
+-                    EMBER,
+-                    progress.stage.label(),
++            };
++            if page == Page::Servers {
++                card(
++                    primary,
++                    if server.is_empty() {
++                        "输入地址，例如 example.com:25565"
++                    } else {
++                        server
++                    },
++                    Action::Field("server"),
++                    false,
+                 );
+-            } else {
+-                let status = if installed {
+-                    format!("Ready to play  /  Profile {}", self.catalog.config.profile)
+-                } else if resources {
+-                    "Download and verify files from Mojang.".into()
+-                } else {
+-                    "Prepare resources before playing.".into()
+-                };
+-                let y = top + card_height + 16.0;
+-                if y + 22.0 < h - 112.0 {
+-                    ui.text(
+-                        Face::Medium,
+-                        16.0,
+-                        32.0,
+-                        y,
+-                        color::TEXT,
+-                        &ui.fit_text(Face::Medium, 16.0, &status, w - 64.0),
++                if !server.is_empty() && !installing {
++                    card(
++                        [left, first + 72., width, 52.],
++                        if ready {
++                            "开始游戏并连接服务器"
++                        } else {
++                            "前往资源页"
++                        },
++                        if ready {
++                            Action::Play
++                        } else {
++                            Action::Page(Page::Resources)
++                        },
++                        true,
+                     );
+                 }
+-                if resources && !installed && y + 54.0 < h - 112.0 {
+-                    ui.text(
+-                        Face::Regular,
+-                        14.0,
+-                        32.0,
+-                        y + 32.0,
+-                        color::MUTED,
+-                        "Keep LECM open during setup.",
++            } else if !installing {
++                if ready {
++                    card(
++                        primary,
++                        if page == Page::Play {
++                            "开始游戏"
++                        } else {
++                            "资源已准备好，开始游戏"
++                        },
++                        Action::Play,
++                        true,
++                    );
++                } else if page == Page::Resources {
++                    card(
++                        primary,
++                        if self.error.is_some() {
++                            "重试下载"
++                        } else {
++                            "下载并准备资源"
++                        },
++                        Action::Play,
++                        true,
+                     );
+-                }
+-
+-                // Only the existing Play handler may install or launch.
+-                let (label, action) = if installed {
+-                    ("Play", Action::Play)
+-                } else if resources {
+-                    let label = if self.error.is_some() {
+-                        "Retry download"
+-                    } else {
+-                        "Download resources"
+-                    };
+-                    (label, Action::Play)
+                 } else {
+-                    ("Resources", Action::Page(Page::Resources))
+-                };
+-                let mut width = (w - 64.0).min(540.0);
+-                if installed && !resources {
+-                    width = (width - 12.0) / 2.0;
+-                    button(
+-                        &mut ui,
+-                        &mut self.targets,
+-                        [44.0 + width, h - 112.0, width, 48.0],
+-                        "Resources",
++                    card(
++                        primary,
++                        "前往资源页下载并准备",
+                         Action::Page(Page::Resources),
++                        true,
++                    );
++                }
++            }
++            if page == Page::Resources {
++                let columns = if compact { 1 } else { 2 };
++                let cw = (width + 12.) / columns as f32 - 12.;
++                for (i, (label, p)) in [
++                    ("模组", Page::Mods),
++                    ("光影", Page::Shaders),
++                    ("资源包", Page::Packs),
++                    ("已安装", Page::Installed),
++                ]
++                .into_iter()
++                .enumerate()
++                {
++                    card(
++                        [
++                            left + (i % columns) as f32 * (cw + 12.),
++                            first + 78. + 72. * (i / columns) as f32,
++                            cw,
++                            58.,
++                        ],
++                        label,
++                        Action::Page(p),
+                         false,
+                     );
+                 }
+-                let rect = [32.0, h - 112.0, width, 48.0];
+-                ui.rounded(rect[0], rect[1], width, rect[3], 12.0, EMBER);
+-                ui.text(Face::SemiBold, 17.0, 48.0, rect[1] + 13.0, CANVAS, label);
+-                self.targets.push((rect, action));
++            } else if page == Page::Play && !server.is_empty() {
++                card(
++                    [left, first + 72., width, 50.],
++                    &format!("启动时连接  {server}"),
++                    Action::Page(Page::Servers),
++                    false,
++                );
+             }
+         } else if page.is_catalog() {
++            let inline = short && w >= 620.;
++            let h = if short { nav_y + 48. } else { nav_y };
++            let search_end = if inline { w - 216. } else { w };
++            let file_y = top + if inline { 40. } else { 88. };
+             ui.text(
+-                Face::Medium,
++                Face::Launcher,
+                 18.0,
+                 32.0,
+-                142.0,
++                top + 8.0,
+                 color::TEXT,
+                 if page == Page::Mods {
+-                    "Horizon Mods"
++                    "模组"
+                 } else if page == Page::Shaders {
+-                    if w < 360.0 { "Shaders" } else { "Shader Packs" }
++                    "光影"
+                 } else {
+-                    "Resource Packs"
++                    "资源包"
+                 },
+             );
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [32.0, 174.0, w - 240.0, 44.0],
++                [32.0, top + 40.0, search_end - 172.0, 44.0],
+                 &format!(
+                     "{}{}",
+-                    if page == Page::Mods {
+-                        "Search / .hmod URL: "
++                    if page == Page::Mods && self.catalog.query.is_empty() {
++                        "搜索或输入 .hmod 链接："
+                     } else {
+-                        "Search: "
++                        "搜索："
+                     },
+                     self.catalog.query
+                 ),
+@@ -494,11 +651,11 @@ impl Launcher {
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [w - 190.0, 174.0, 158.0, 44.0],
++                [search_end - 132.0, top + 40.0, 100.0, 44.0],
+                 if page == Page::Mods && self.catalog.query.trim().starts_with("https://") {
+-                    "Import .hmod"
++                    "导入 .hmod"
+                 } else {
+-                    "Search"
++                    "搜索"
+                 },
+                 Action::Search,
+                 true,
+@@ -507,7 +664,7 @@ impl Launcher {
+                 use crate::shader_catalog::Origin;
+                 let width = ((w - 185.0) / 2.0).clamp(58.0, 120.0);
+                 for (i, origin) in [Origin::Horizon, Origin::Modrinth].into_iter().enumerate() {
+-                    let rect = [w - 32.0 - (2 - i) as f32 * width, 134.0, width - 5.0, 32.0];
++                    let rect = [w - 32.0 - (2 - i) as f32 * width, top, width - 5.0, 32.0];
+                     button(
+                         &mut ui,
+                         &mut self.targets,
+@@ -535,39 +692,55 @@ impl Launcher {
+                     if self.catalog.config.mod_source
+                         == crate::shader_catalog::Origin::Modrinth =>
+                 {
+-                    "Modrinth Java mods are browse-only; Fabric/Forge/NeoForge cannot run here"
++                    "Java 模组仅供浏览，不支持 Fabric、Forge 和 NeoForge。"
+                 }
+-                Page::Mods => "Search Horizon mods or paste an HTTPS .hmod link",
++                Page::Mods => "搜索模组或粘贴 HTTPS .hmod 链接",
+                 Page::Shaders
+                     if self.catalog.config.shader_source
+                         == crate::shader_catalog::Origin::Modrinth =>
+                 {
+-                    "Modrinth shader ZIPs / experimental compatibility; some packs may not work"
++                    "Modrinth 光影兼容性实验中，部分光影不可用。"
+                 }
+-                Page::Shaders => "Horizon native .hshader packs",
+-                _ => "Verified downloads / enable in Installed",
++                Page::Shaders => "Horizon 原生 .hshader 光影",
++                _ => "下载后在已安装中启用",
+             };
+-            let hint = ui.fit_text(Face::Regular, 14.0, hint, w - 64.0);
+-            ui.text(Face::Regular, 14.0, 32.0, 270.0, color::MUTED, &hint);
++            let hint = ui.fit_text(Face::Launcher, 14.0, hint, w - 64.0);
++            if !short {
++                ui.text(Face::Launcher, 14.0, 32.0, top + 136.0, color::MUTED, &hint);
++            }
+             let kind = match page {
+                 Page::Mods => horizon_client::content_files::Kind::Mods,
+                 Page::Shaders => horizon_client::content_files::Kind::Shaders,
+                 _ => horizon_client::content_files::Kind::Packs,
+             };
+-            let file_button_width = ((w - 72.0) / 2.0).min(158.0);
++            let file_button_width = if inline {
++                102.
++            } else {
++                ((w - 72.0) / 2.0).min(158.0)
++            };
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [32.0, 222.0, file_button_width, 38.0],
+-                "Open folder",
++                [
++                    if inline { w - 242. } else { 32. },
++                    file_y,
++                    file_button_width,
++                    42.0,
++                ],
++                "打开文件夹",
+                 Action::OpenFolder(kind),
+                 false,
+             );
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [w - 32.0 - file_button_width, 222.0, file_button_width, 38.0],
+-                "Import file",
++                [
++                    w - 32.0 - file_button_width,
++                    file_y,
++                    file_button_width,
++                    42.0,
++                ],
++                "导入文件",
+                 Action::Import(kind),
+                 false,
+             );
+@@ -598,8 +771,16 @@ impl Launcher {
+                 })
+                 .collect();
+             let row_count = bundled.len() + catalog_rows.len();
+-            let top = 296.0;
+-            let bottom = h - 112.0;
++            let pager = if inline { top } else { h - 100. };
++            let top = top
++                + if inline {
++                    88.
++                } else if short {
++                    134.
++                } else {
++                    162.
++                };
++            let bottom = if inline { nav_y - 4. } else { h - 112. };
+             self.catalog.scroll = self
+                 .catalog
+                 .scroll
+@@ -614,18 +795,18 @@ impl Launcher {
+                 if y < top - 1.0 || y + 68.0 > bottom {
+                     continue;
+                 }
+-                let title = ui.fit_text(Face::Medium, 19.0, title, w - 214.0);
+-                let summary = ui.fit_text(Face::Regular, 14.0, description, w - 214.0);
+-                ui.text(Face::Medium, 19.0, 32.0, y, color::TEXT, &title);
+-                ui.text(Face::Regular, 14.0, 32.0, y + 29.0, color::MUTED, &summary);
++                let title = ui.fit_text(Face::Launcher, 19.0, title, w - 214.0);
++                let summary = ui.fit_text(Face::Launcher, 14.0, description, w - 214.0);
++                ui.text(Face::Launcher, 19.0, 32.0, y, color::TEXT, &title);
++                ui.text(Face::Launcher, 14.0, 32.0, y + 29.0, color::MUTED, &summary);
+                 button(
+                     &mut ui,
+                     &mut self.targets,
+                     [w - 150.0, y, 118.0, 42.0],
+                     if self.catalog.bundled_enabled.contains(*id) {
+-                        "Disable"
++                        "停用"
+                     } else {
+-                        "Enable"
++                        "启用"
+                     },
+                     Action::ToggleBundled(id),
+                     false,
+@@ -645,17 +826,29 @@ impl Launcher {
+                 if y < top || y + 70.0 > bottom {
+                     continue;
+                 }
+-                let title = ui.fit_text(Face::Medium, 19.0, &p.title, w - 214.0);
+-                let summary = ui.fit_text(Face::Regular, 14.0, &p.summary, w - 214.0);
+-                ui.text(Face::Medium, 19.0, 32.0, y, color::TEXT, &title);
+-                ui.text(Face::Regular, 14.0, 32.0, y + 29.0, color::MUTED, &summary);
++                let title = ui.fit_text(
++                    Face::Launcher,
++                    19.0,
++                    &ui.launcher_label(&p.title),
++                    w - 214.0,
++                );
++                let summary = ui.fit_text(Face::Launcher, 14.0, &p.summary, w - 214.0);
++                ui.text(Face::Launcher, 19.0, 32.0, y, color::TEXT, &title);
++                ui.text(Face::Launcher, 14.0, 32.0, y + 29.0, color::MUTED, &summary);
+                 if let Some(state) = download {
+-                    ui.text(Face::Medium, 16.0, w - 150.0, y + 12.0, color::TEXT, &state);
++                    ui.text(
++                        Face::Launcher,
++                        16.0,
++                        w - 150.0,
++                        y + 12.0,
++                        color::TEXT,
++                        &state,
++                    );
+                 } else if p.kind == crate::browser::Kind::Mod
+                     && p.source == crate::browser::SourceId::Modrinth
+                 {
+                     ui.text(
+-                        Face::Regular,
++                        Face::Launcher,
+                         14.0,
+                         w - 150.0,
+                         y + 12.0,
+@@ -664,7 +857,7 @@ impl Launcher {
+                     );
+                 } else if crate::catalog::source_only_mod(p) {
+                     ui.text(
+-                        Face::Regular,
++                        Face::Launcher,
+                         14.0,
+                         w - 150.0,
+                         y + 12.0,
+@@ -674,7 +867,7 @@ impl Launcher {
+                 } else if p.kind == crate::browser::Kind::Mod && !cfg!(target_pointer_width = "64")
+                 {
+                     ui.text(
+-                        Face::Regular,
++                        Face::Launcher,
+                         14.0,
+                         w - 150.0,
+                         y + 12.0,
+@@ -692,26 +885,29 @@ impl Launcher {
+                     );
+                 }
+             }
+-            button(
+-                &mut ui,
+-                &mut self.targets,
+-                [32.0, h - 100.0, 120.0, 40.0],
+-                "Previous",
+-                Action::Previous,
+-                false,
+-            );
+-            button(
+-                &mut ui,
+-                &mut self.targets,
+-                [166.0, h - 100.0, 120.0, 40.0],
+-                "Next",
+-                Action::Next,
+-                false,
+-            );
++            if inline || pager >= top {
++                button(
++                    &mut ui,
++                    &mut self.targets,
++                    [if inline { 112. } else { 32. }, pager, 120.0, 40.0],
++                    "上一页",
++                    Action::Previous,
++                    false,
++                );
++                button(
++                    &mut ui,
++                    &mut self.targets,
++                    [if inline { 242. } else { 166. }, pager, 120.0, 40.0],
++                    "下一页",
++                    Action::Next,
++                    false,
++                );
++            }
+         } else if page == Page::Installed {
++            let h = nav_y;
+             use horizon_client::content_files::Kind;
+-            let top = 156.0;
+-            let bottom = h - 100.0;
++            let top = top + 4.;
++            let bottom = h - 52.0;
+             let row_height = if compact { 110.0 } else { 72.0 };
+             let total = Kind::ALL
+                 .iter()
+@@ -758,7 +954,7 @@ impl Launcher {
+                         &mut ui,
+                         &mut self.targets,
+                         [w - 165.0, y, 133.0, 40.0],
+-                        "Import",
++                        "导入",
+                         Action::Import(kind),
+                         false,
+                     );
+@@ -793,14 +989,14 @@ impl Launcher {
+                         continue;
+                     }
+                     let title = ui.fit_text(
+-                        Face::Medium,
++                        Face::Launcher,
+                         19.0,
+-                        &item.title,
++                        &ui.launcher_label(&item.title),
+                         if compact { w - 64.0 } else { w - 364.0 },
+                     );
+-                    ui.text(Face::Medium, 19.0, 32.0, y, color::TEXT, &title);
++                    ui.text(Face::Launcher, 19.0, 32.0, y, color::TEXT, &title);
+                     ui.text(
+-                        Face::Regular,
++                        Face::Launcher,
+                         14.0,
+                         32.0,
+                         y + 28.0,
+@@ -809,7 +1005,7 @@ impl Launcher {
+                     );
+                     if kind == Kind::Mods && !cfg!(target_pointer_width = "64") {
+                         ui.text(
+-                            Face::Regular,
++                            Face::Launcher,
+                             14.0,
+                             if compact { 32.0 } else { w - 300.0 },
+                             y + if compact { 62.0 } else { 12.0 },
+@@ -834,7 +1030,7 @@ impl Launcher {
+                         &mut ui,
+                         &mut self.targets,
+                         [w - 165.0, y + if compact { 55.0 } else { 0.0 }, 133.0, 40.0],
+-                        "Remove",
++                        "移除",
+                         Action::DeleteLocal(i),
+                         false,
+                     );
+@@ -842,28 +1038,32 @@ impl Launcher {
+             }
+         } else {
+             let c = &self.catalog.config;
+-            ui.text(
+-                Face::Medium,
+-                24.0,
+-                32.0,
+-                156.0,
+-                color::TEXT,
+-                "Launch settings",
+-            );
+-            let row_height = if compact { 82.0 } else { 66.0 };
+-            self.catalog.scroll = self
+-                .catalog
+-                .scroll
+-                .clamp(0.0, (18.0 * row_height - (h - 130.0 - 195.0)).max(0.0));
+-            self.list_view = Some([
+-                195.0,
+-                h - 130.0,
+-                (18.0 * row_height - (h - 130.0 - 195.0)).max(0.0),
+-            ]);
+-            for (i, (title, value, action)) in [
+-                ("Rendering", c.renderer.label().to_owned(), Action::Renderer),
++            use options::OptionKey::*;
++            let pref = |k: options::OptionKey| {
++                (
++                    k.title(),
++                    self.preferences
++                        .as_ref()
++                        .map(|v| k.label(k.value(v)))
++                        .unwrap_or_default(),
++                    Action::Preference(k),
++                )
++            };
++            let rows = [
+                 (
+-                    "Client resolution",
++                    "离线档案",
++                    if c.name.is_empty() {
++                        "输入离线昵称".into()
++                    } else {
++                        c.name.clone()
++                    },
++                    Action::Field("name"),
++                ),
++                ("游戏档案", format!("档案 {}", c.profile), Action::Profile),
++                pref(Render),
++                pref(Simulation),
++                (
++                    "渲染分辨率",
+                     if self.catalog.editing == Some("render_scale") {
+                         self.catalog.render_scale_text.clone()
+                     } else {
+@@ -871,133 +1071,155 @@ impl Launcher {
+                     },
+                     Action::RenderScale,
+                 ),
++                pref(Frames),
++                pref(Sync),
++                pref(Overall),
++                pref(Horizontal),
++                pref(Vertical),
++                ("访问 LECM 官网", "leclove.cn".into(), Action::Website),
++                ("渲染模式", c.renderer.label().to_owned(), Action::Renderer),
+                 (
+-                    "Chunk worker limit",
++                    "区块工作线程上限",
+                     if c.worker_limit == 0 {
+-                        "No additional limit".into()
++                        "不额外限制".into()
+                     } else {
+                         c.worker_limit.to_string()
+                     },
+                     Action::WorkerLimit,
+                 ),
+                 (
+-                    "Reusable RAM cache",
++                    "内存缓存",
+                     if c.cache_budget_mib == 0 {
+-                        "Engine default (80 MiB)".into()
++                        "引擎默认 (80 MiB)".into()
+                     } else {
+                         format!("{} MiB", c.cache_budget_mib)
+                     },
+                     Action::CacheBudget,
+                 ),
++                ("游戏文件", "在系统文件中打开".into(), Action::GameFiles),
++                ("世界文件", "导入、复制或备份".into(), Action::WorldFiles),
+                 (
+-                    "Game files",
+-                    "Open in system Files".into(),
+-                    Action::GameFiles,
+-                ),
+-                (
+-                    "World files",
+-                    "Import / copy / back up in Files".into(),
+-                    Action::WorldFiles,
+-                ),
+-                ("Profile", format!("Profile {}", c.profile), Action::Profile),
+-                (
+-                    "Orientation",
++                    "屏幕方向",
+                     c.orientation.label().to_owned(),
+                     Action::Orientation,
+                 ),
+-                ("Input", c.input_host.label().to_owned(), Action::InputHost),
+                 (
+-                    "Immersive fullscreen",
+-                    if c.screen.immersive { "On" } else { "Off" }.into(),
+-                    Action::Immersive,
++                    "输入模式",
++                    c.input_host.label().to_owned(),
++                    Action::InputHost,
+                 ),
+                 (
+-                    "Avoid camera cutout",
+-                    if c.screen.avoid_cutout { "On" } else { "Off" }.into(),
+-                    Action::Cutout,
+-                ),
+-                (
+-                    "Aspect ratio",
+-                    c.screen.aspect.label().into(),
+-                    Action::Aspect,
++                    "沉浸式全屏",
++                    if c.screen.immersive {
++                        "开启"
++                    } else {
++                        "关闭"
++                    }
++                    .into(),
++                    Action::Immersive,
+                 ),
+                 (
+-                    "Display refresh rate",
+-                    c.device.display_label(),
+-                    Action::DisplayHz,
++                    "避开摄像头区域",
++                    if c.screen.avoid_cutout {
++                        "开启"
++                    } else {
++                        "关闭"
++                    }
++                    .into(),
++                    Action::Cutout,
+                 ),
++                ("画面比例", c.screen.aspect.label().into(), Action::Aspect),
++                ("屏幕刷新率", c.device.display_label(), Action::DisplayHz),
+                 (
+-                    "Performance hints",
++                    "性能提示",
+                     if c.device.performance_hints {
+-                        "On (ADPF)"
++                        "开启 (ADPF)"
+                     } else {
+-                        "Off"
++                        "关闭"
+                     }
+                     .into(),
+                     Action::PerformanceHints,
+                 ),
+                 (
+-                    "GPU profiling",
++                    "GPU 性能分析",
+                     if c.device.gpu_profile {
+-                        "On / included in report"
++                        "开启并写入报告"
+                     } else {
+-                        "Off"
++                        "关闭"
+                     }
+                     .into(),
+                     Action::GpuProfile,
+                 ),
+                 (
+-                    "Performance recording",
++                    "性能记录",
+                     if c.record_performance {
+-                        "On / up to 30 min"
++                        "开启，最长 30 分钟"
+                     } else {
+-                        "Off"
++                        "关闭"
+                     }
+                     .into(),
+                     Action::RecordPerformance,
+                 ),
++                ("诊断", "查看日志".into(), Action::Logs),
++                ("GitHub", "Horizon Android".into(), Action::Repository),
++                ("诊断报告", "导出 ZIP".into(), Action::ExportDiagnostics),
+                 (
+-                    "Diagnostic report",
+-                    "Export one ZIP to share".into(),
+-                    Action::ExportDiagnostics,
+-                ),
+-                (
+-                    "Raw performance data",
+-                    "Advanced / JSONL in Reports".into(),
++                    "原始性能数据",
++                    "打开 JSONL 报告".into(),
+                     Action::ExportPerformance,
+                 ),
+-                (
+-                    "Server",
+-                    if c.server.is_empty() {
+-                        "Singleplayer / tap to enter server".into()
+-                    } else {
+-                        c.server.clone()
+-                    },
+-                    Action::Field("server"),
+-                ),
+-            ]
+-            .into_iter()
+-            .enumerate()
+-            {
+-                let y = 195.0 + i as f32 * row_height - self.catalog.scroll;
+-                self.list_targets.push((
+-                    [
+-                        if compact { 32.0 } else { w * 0.36 },
+-                        y,
+-                        if compact { w - 64.0 } else { w * 0.64 - 32.0 },
+-                        if compact { 70.0 } else { 46.0 },
+-                    ],
+-                    action,
+-                ));
+-                if y < 185.0 || y + if compact { 70.0 } else { 46.0 } > h - 130.0 {
++            ];
++            let groups = [
++                (0, "档案"),
++                (2, "游戏画质"),
++                (7, "触控灵敏度"),
++                (10, "关于 LECM"),
++                (11, "Android 设置"),
++            ];
++            let row_height = if compact { 78. } else { 58. };
++            let group_h = 44.;
++            let maximum = (rows.len() as f32 * row_height + groups.len() as f32 * group_h
++                - (bottom - top))
++                .max(0.);
++            self.catalog.scroll = self.catalog.scroll.clamp(0., maximum);
++            self.list_view = Some([top, bottom, maximum]);
++            let mut y = top - self.catalog.scroll;
++            for (index, (start, title)) in groups.iter().copied().enumerate() {
++                let end = groups.get(index + 1).map_or(rows.len(), |g| g.0);
++                let next = y + group_h + (end - start) as f32 * row_height;
++                let a = y.max(top);
++                let b = (next - 6.).min(bottom);
++                if b > a {
++                    ui.rounded(left, a, width, b - a, ((b - a) / 2.).min(16.), PANEL);
++                }
++                if y >= top && y + 36. <= bottom {
++                    ui.text(Face::Launcher, 18., left + 14., y + 6., EMBER, title);
++                }
++                y = next;
++            }
++            let mut offset = 0.;
++            for (i, (title, value, action)) in rows.into_iter().enumerate() {
++                if groups.iter().any(|g| g.0 == i) {
++                    offset += group_h;
++                }
++                let y = top + offset - self.catalog.scroll;
++                offset += row_height;
++                let rect = if compact {
++                    [left + 12., y + 22., width - 24., 44.]
++                } else {
++                    [left + width * 0.36, y, width * 0.64 - 14., 44.]
++                };
++                self.list_targets
++                    .push(([left, y, width, row_height], action));
++                if y < top || y + row_height > bottom + 0.01 {
+                     continue;
+                 }
+                 ui.text(
+-                    Face::Regular,
+-                    16.0,
+-                    32.0,
+-                    y + if compact { 0.0 } else { 13.0 },
+-                    color::MUTED,
++                    Face::Launcher,
++                    16.,
++                    left + 14.,
++                    y + if compact { 0. } else { 10. },
++                    color::TEXT,
+                     title,
+                 );
+                 if matches!(
+@@ -1007,12 +1229,7 @@ impl Launcher {
+                     toggle(
+                         &mut ui,
+                         &mut self.targets,
+-                        [
+-                            if compact { 32.0 } else { w * 0.36 },
+-                            y + if compact { 24.0 } else { 0.0 },
+-                            if compact { w - 64.0 } else { w * 0.64 - 32.0 },
+-                            46.0,
+-                        ],
++                        rect,
+                         match action {
+                             Action::PerformanceHints => c.device.performance_hints,
+                             Action::Immersive => c.screen.immersive,
+@@ -1025,18 +1242,14 @@ impl Launcher {
+                     button(
+                         &mut ui,
+                         &mut self.targets,
+-                        [
+-                            if compact { 32.0 } else { w * 0.36 },
+-                            y + if compact { 24.0 } else { 0.0 },
+-                            if compact { w - 64.0 } else { w * 0.64 - 32.0 },
+-                            46.0,
+-                        ],
++                        rect,
+                         &format!(
+                             "{} {}",
+                             value,
+                             if matches!(
+                                 action,
+                                 Action::Renderer
++                                    | Action::Preference(_)
+                                     | Action::Aspect
+                                     | Action::DisplayHz
+                                     | Action::RenderScale
+@@ -1044,7 +1257,7 @@ impl Launcher {
+                                     | Action::Orientation
+                                     | Action::InputHost
+                             ) {
+-                                "v"
++                                "›"
+                             } else {
+                                 ""
+                             }
+@@ -1053,62 +1266,31 @@ impl Launcher {
+                         false,
+                     );
+                 }
+-                ui.rounded(
+-                    32.0,
+-                    y + if compact { 78.0 } else { 62.0 },
+-                    w - 64.0,
+-                    1.0,
+-                    0.0,
+-                    color::BORDER,
+-                );
+             }
+-            button(
+-                &mut ui,
+-                &mut self.targets,
+-                [w * 0.5 + 6.0, h - 114.0, w * 0.5 - 38.0, 42.0],
+-                "Microsoft / Xbox account",
+-                Action::Account,
+-                true,
+-            );
+-            button(
+-                &mut ui,
+-                &mut self.targets,
+-                [32.0, h - 114.0, w * 0.5 - 38.0, 42.0],
+-                "Diagnostics",
+-                Action::Logs,
+-                false,
+-            );
+         }
+-        let status = self.error.as_deref().unwrap_or(&self.catalog.status);
+-        for (i, line) in status
+-            .chars()
+-            .collect::<Vec<_>>()
+-            .chunks(110)
+-            .take(2)
+-            .enumerate()
+-        {
+-            ui.text(
+-                Face::Regular,
+-                14.0,
+-                32.0,
+-                h - 47.0 + i as f32 * 18.0,
+-                color::MUTED,
+-                &ui.fit_text(
+-                    Face::Regular,
+-                    14.0,
+-                    &line.iter().collect::<String>(),
+-                    (w - 210.0).max(40.0),
+-                ),
+-            );
++        if !short {
++            let mut remaining = status;
++            for line in 0..2 {
++                if remaining.is_empty() {
++                    break;
++                }
++                let visible = ui.fit_text(Face::Launcher, 14., remaining, w - 64.);
++                let prefix = if line == 0 {
++                    visible.strip_suffix("...").unwrap_or(&visible)
++                } else {
++                    &visible
++                };
++                ui.text(
++                    Face::Launcher,
++                    14.,
++                    inset_x + 32.,
++                    nav_y - 48. + line as f32 * 19.,
++                    color::MUTED,
++                    prefix,
++                );
++                remaining = remaining.strip_prefix(prefix).unwrap_or_default();
++            }
+         }
+-        button(
+-            &mut ui,
+-            &mut self.targets,
+-            [w - 142.0, h - 52.0, 110.0, 32.0],
+-            "GitHub",
+-            Action::Repository,
+-            false,
+-        );
+         if self.login.visible {
+             self.list_targets.clear();
+             self.list_view = None;
+@@ -1121,7 +1303,7 @@ impl Launcher {
+         }
+         if let Some(chooser) = &mut self.chooser {
+             chooser.draw(&mut ui, &mut self.targets);
+-            self.list_targets = chooser.navigation(ui.w);
++            self.list_targets = chooser.navigation(ui.w, ui.h);
+             self.list_view = Some(chooser.viewport(ui.h));
+         }
+         if let Some([top, bottom, maximum]) = self.list_view
+@@ -1152,8 +1334,9 @@ impl Launcher {
+                 if *action == Action::Field(name)
+                     || (name == "render_scale" && *action == Action::RenderScale)
+                 {
+-                    let text = ui.fit_text(Face::Medium, 16.0, &value, w - 24.0);
+-                    let caret_x = x + 12.0 + ui.measure(Face::Medium, 16.0, &text);
++                    let text =
++                        ui.fit_text(Face::Launcher, 16.0, &ui.launcher_label(&value), w - 24.0);
++                    let caret_x = x + 12.0 + ui.measure(Face::Launcher, 16.0, &text);
+                     ui.rounded(
+                         caret_x.min(x + w - 10.0),
+                         y + 12.0,
+@@ -1165,7 +1348,24 @@ impl Launcher {
+                 }
+             }
+         }
+-        if self.exit_confirmation {
++        if let Some(target) = &self.join_target {
++            self.list_targets.clear();
++            self.list_view = None;
++            ui.rounded(
++                0.,
++                0.,
++                w + inset_x,
++                h,
++                0.,
++                horizon_client::hud::rgba(0, 0, 0, 185),
++            );
++            join_dialog(
++                &mut ui,
++                &mut self.targets,
++                [inset_x, inset_y, w, h - inset_y],
++                target,
++            );
++        } else if self.exit_confirmation {
+             self.targets.clear();
+             self.list_targets.clear();
+             self.list_view = None;
+@@ -1175,19 +1375,19 @@ impl Launcher {
+             let y = (h - 160.0) * 0.5;
+             ui.rounded(x, y, width, 160.0, 8.0, color::RAISED);
+             ui.text(
+-                Face::Medium,
++                Face::Launcher,
+                 22.0,
+                 x + 20.0,
+                 y + 24.0,
+                 color::TEXT,
+-                "Exit application?",
++                "退出应用？",
+             );
+             let bw = (width - 52.0) * 0.5;
+             button(
+                 &mut ui,
+                 &mut self.targets,
+                 [x + 20.0, y + 92.0, bw, 44.0],
+-                "Cancel",
++                "取消",
+                 Action::Dismiss,
+                 false,
+             );
+@@ -1195,7 +1395,7 @@ impl Launcher {
+                 &mut ui,
+                 &mut self.targets,
+                 [x + 32.0 + bw, y + 92.0, bw, 44.0],
+-                "Exit",
++                "退出",
+                 Action::ConfirmExit,
+                 false,
+             );
+@@ -1440,6 +1640,21 @@ impl Launcher {
+                 self.catalog.remove_local(&self.home);
+                 self.chooser = None;
+             }
++            Some(Action::Website) => {
++                if !crate::platform::open_url("https://leclove.cn") {
++                    self.fail("无法打开浏览器");
++                }
++            }
++            Some(Action::Preference(k)) => self.open_chooser(chooser::Kind::Preference(k)),
++            Some(Action::SetPreference(k, v)) => {
++                let dir = self.catalog.config.game_home(&self.home);
++                k.save(&dir, v)?;
++                self.preferences = Some(Box::new(horizon_client::settings::Settings::load(
++                    &dir.join("options.txt"),
++                )));
++                self.chooser = None;
++                self.catalog.status = "设置已保存，下次启动游戏生效。".into();
++            }
+             Some(Action::Repository) => {
+                 self.catalog.status = if crate::platform::open_repository() {
+                     "Repository opened in browser."
+@@ -1485,12 +1700,41 @@ impl Launcher {
+                     crate::platform::hide();
+                 }
+                 self.catalog.page = page;
++                if self.catalog.page == Page::Settings {
++                    self.preferences = Some(Box::new(horizon_client::settings::Settings::load(
++                        &self
++                            .catalog
++                            .config
++                            .game_home(&self.home)
++                            .join("options.txt"),
++                    )));
++                }
+                 self.catalog.scroll = 0.0;
+                 self.error = None;
+                 self.catalog.offset = 0;
+                 self.catalog.browse(&self.home);
+             }
+-            Some(Action::Play) => self.action(events)?,
++            Some(Action::Play) => {
++                if !self.catalog.config.server.is_empty()
++                    && horizon_client::official_install::ready(&self.home)
++                {
++                    crate::platform::hide();
++                    self.catalog.editing = None;
++                    self.join_target = Some(self.catalog.config.server.clone());
++                    self.pending_focus = Some(Action::Dismiss);
++                    self.targets.clear();
++                    self.list_targets.clear();
++                    self.list_view = None;
++                } else {
++                    self.action(events)?;
++                }
++            }
++            Some(Action::ConfirmJoin) => {
++                self.targets.clear();
++                if self.join_target.take().as_ref() == Some(&self.catalog.config.server) {
++                    self.action(events)?;
++                }
++            }
+             Some(Action::Search) => {
+                 crate::platform::hide();
+                 self.catalog.offset = 0;
+@@ -1502,6 +1746,9 @@ impl Launcher {
+                 self.catalog.config.save(&self.home)?;
+             }
+             Some(Action::Field(name)) => {
++                if name == "name" {
++                    self.login.visible = true;
++                }
+                 if name == "render_scale" {
+                     self.catalog.render_scale_text =
+                         self.catalog.config.render_scale.percent().to_string();
+@@ -1563,11 +1810,22 @@ impl Launcher {
+                         .join(format!("profile-{profile}"))
+                 })?;
+                 self.catalog.config.profile = profile;
++                if self.catalog.page == Page::Settings {
++                    self.preferences = Some(Box::new(horizon_client::settings::Settings::load(
++                        &self
++                            .catalog
++                            .config
++                            .game_home(&self.home)
++                            .join("options.txt"),
++                    )));
++                }
+                 self.catalog.config.save(&self.home)?;
+                 self.catalog.refresh(&self.home);
+                 self.chooser = None;
+             }
+             Some(Action::Dismiss) => {
++                self.join_target = None;
++                self.targets.clear();
+                 self.exit_confirmation = false;
+                 self.chooser = None;
+                 if self.session_worker.is_none() {
+@@ -1648,10 +1906,9 @@ impl Launcher {
+                     if drag.moved {
+                         if let Some(chooser) = &mut self.chooser {
+                             chooser.scroll = (chooser.scroll + delta).max(0.0);
+-                        } else if self
+-                            .list_view
+-                            .is_some_and(|view| drag.origin_y() / density >= view[0] as f64)
+-                        {
++                        } else if self.list_view.is_some_and(|view| {
++                            (view[0] as f64..view[1] as f64).contains(&(drag.origin_y() / density))
++                        }) {
+                             self.catalog.scroll = (self.catalog.scroll + delta).max(0.0);
+                         }
+                     }
+diff --git a/crates/horizon-client/src/android/login.rs b/crates/horizon-client/src/android/login.rs
+index 281785c..2d321b9 100644
+--- a/crates/horizon-client/src/android/login.rs
++++ b/crates/horizon-client/src/android/login.rs
+@@ -39,11 +39,11 @@ impl Login {
+     }
+     pub fn status(&self, offline_name: &str) -> String {
+         match (&self.profile, self.signed_in) {
+-            (Some(name), true) => format!("Signed in: {name}"),
+-            (Some(name), false) => format!("Sign in required: {name}"),
+-            _ if self.pending() => "Signing in...".into(),
+-            _ if !offline_name.trim().is_empty() => format!("Offline: {offline_name}"),
+-            _ => "Offline / Sign in".into(),
++            (Some(name), true) => format!("已登录：{name}"),
++            (Some(name), false) => format!("请登录：{name}"),
++            _ if self.pending() => "正在登录…".into(),
++            _ if !offline_name.trim().is_empty() => format!("离线：{offline_name}"),
++            _ => "离线 / 登录".into(),
+         }
+     }
+ 
+@@ -176,22 +176,41 @@ impl Login {
+         let x = (ui.w - w) / 2.0;
+         let y = (ui.h - h) / 2.0;
+         ui.rounded(x, y, w, h, 8.0, color::BG);
++        if editing_name && h < 216. {
++            button(
++                ui,
++                targets,
++                [x + 16., y + 12., w - 32., 42.],
++                offline_name,
++                Action::Field("name"),
++                false,
++            );
++            button(
++                ui,
++                targets,
++                [x + 16., y + h - 54., w - 32., 42.],
++                "完成",
++                Action::FinishNameEdit,
++                true,
++            );
++            return;
++        }
+         if editing_name {
+             ui.text(
+-                Face::Medium,
++                Face::Launcher,
+                 24.0,
+                 x + 20.0,
+                 y + 20.0,
+                 color::TEXT,
+-                "Offline player name",
++                "离线玩家昵称",
+             );
+             ui.text(
+-                Face::Regular,
++                Face::Launcher,
+                 16.0,
+                 x + 20.0,
+                 y + 66.0,
+                 color::MUTED,
+-                "Used when signed out of Microsoft.",
++                "离线游玩时使用此昵称。",
+             );
+             button(
+                 ui,
+@@ -205,7 +224,7 @@ impl Login {
+                 ui,
+                 targets,
+                 [x + 20.0, y + h - 56.0, w - 40.0, 36.0],
+-                "Done",
++                "完成",
+                 Action::FinishNameEdit,
+                 true,
+             );
+@@ -213,15 +232,15 @@ impl Login {
+         }
+ 
+         ui.text(
+-            Face::Medium,
++            Face::Launcher,
+             24.0,
+             x + 20.0,
+             y + 18.0,
+             color::TEXT,
+-            "Accounts",
++            "离线档案与账户",
+         );
+         ui.text(
+-            Face::Medium,
++            Face::Launcher,
+             18.0,
+             x + 20.0,
+             y + 58.0,
+@@ -230,51 +249,61 @@ impl Login {
+             } else {
+                 color::MUTED
+             },
+-            &self.status(offline_name),
++            &ui.fit_text(
++                Face::Launcher,
++                18.,
++                &ui.launcher_label(&self.status(offline_name)),
++                w - 40.,
++            ),
+         );
+         if let Some(SignInState::Code(code)) = &self.state {
+             button(
+                 ui,
+                 targets,
+                 [x + 20.0, y + 96.0, w - 40.0, 48.0],
+-                &format!("{}    /    Copy code", code.user_code),
++                &format!("{}    /    复制代码", code.user_code),
+                 Action::CopyLoginCode,
+                 false,
+             );
+         } else {
+             ui.text(
+-                Face::Regular,
++                Face::Launcher,
+                 16.0,
+                 x + 20.0,
+                 y + 104.0,
+                 color::TEXT,
+                 if self.signed_in {
+-                    "Account saved securely. Sessions renew automatically."
++                    "已保存账户，自动续期。"
+                 } else {
+-                    "Your password is entered in Microsoft's browser."
++                    "请在微软登录页输入密码。"
+                 },
+             );
+         }
+         let text = match &self.state {
+-            Some(SignInState::Starting) => "Requesting a sign-in code...",
++            Some(SignInState::Starting) => "正在请求登录代码…",
+             _ => &self.message,
+         };
++        let max_rows =
++            (((h - if self.pending() { 188. } else { 247. }) - 166.) / 20.).clamp(0., 5.) as usize;
+         let limit = ((w - 40.0) / 7.5).max(20.0) as usize;
+         let mut line = String::new();
+         let mut row = 0;
+         for word in text.split_whitespace() {
++            if row >= max_rows {
++                break;
++            }
+             if line.len() + word.len() + 1 > limit {
+                 ui.text(
+-                    Face::Regular,
++                    Face::Launcher,
+                     14.0,
+                     x + 20.0,
+                     y + 166.0 + row as f32 * 20.0,
+                     color::TEXT,
+-                    &line,
++                    &ui.fit_text(Face::Launcher, 14., &line, w - 40.),
+                 );
+                 row += 1;
+                 line.clear();
+-                if row >= 5 {
++                if row >= max_rows {
+                     break;
+                 }
+             }
+@@ -283,31 +312,31 @@ impl Login {
+             }
+             line.push_str(word);
+         }
+-        if row < 5 {
++        if row < max_rows {
+             ui.text(
+-                Face::Regular,
++                Face::Launcher,
+                 14.0,
+                 x + 20.0,
+                 y + 166.0 + row as f32 * 20.0,
+                 color::TEXT,
+-                &line,
++                &ui.fit_text(Face::Launcher, 14., &line, w - 40.),
+             );
+         }
+         if !self.pending() {
+             ui.text(
+-                Face::Regular,
++                Face::Launcher,
+                 14.0,
+                 x + 20.0,
+                 y + h - 247.0,
+                 color::MUTED,
+-                "Offline player name",
++                "离线玩家昵称",
+             );
+             button(
+                 ui,
+                 targets,
+                 [x + 20.0, y + h - 226.0, w - 40.0, 38.0],
+                 if offline_name.is_empty() {
+-                    "Enter an offline name"
++                    "输入离线昵称"
+                 } else {
+                     offline_name
+                 },
+@@ -327,15 +356,15 @@ impl Login {
+             );
+         }
+         let (label, action) = if matches!(self.state, Some(SignInState::Code(_))) {
+-            ("Copy code and open browser", Action::LoginLink)
++            ("复制代码并打开浏览器", Action::LoginLink)
+         } else if self.pending() {
+-            ("Restart browser sign-in", Action::SignIn)
++            ("重新登录", Action::SignIn)
+         } else {
+             (
+                 if self.signed_in {
+-                    "Switch Microsoft account"
++                    "切换 Microsoft 账户"
+                 } else {
+-                    "Sign in with browser"
++                    "浏览器登录"
+                 },
+                 Action::SignIn,
+             )
+@@ -352,7 +381,7 @@ impl Login {
+             ui,
+             targets,
+             [x + 20.0, y + h - 98.0, half, 38.0],
+-            "Use a device code instead",
++            "使用设备代码",
+             Action::DeviceSignIn,
+             false,
+         );
+@@ -361,12 +390,12 @@ impl Login {
+             targets,
+             [x + 32.0 + half, y + h - 98.0, half, 38.0],
+             if self.pending() {
+-                "Cancel sign-in"
++                "取消登录"
+             } else {
+                 if self.profile.is_some() {
+-                    "Sign out"
++                    "退出登录"
+                 } else {
+-                    "Close"
++                    "关闭"
+                 }
+             },
+             if self.pending() {
+@@ -385,9 +414,9 @@ impl Login {
+             targets,
+             [x + 20.0, y + h - 52.0, w - 40.0, 36.0],
+             if self.pending() {
+-                "Back (sign-in continues)"
++                "返回并继续登录"
+             } else {
+-                "Done"
++                "完成"
+             },
+             Action::CloseLogin,
+             false,
+diff --git a/crates/horizon-client/src/ui_theme.rs b/crates/horizon-client/src/ui_theme.rs
+index 303d735..8b61cb6 100644
+--- a/crates/horizon-client/src/ui_theme.rs
++++ b/crates/horizon-client/src/ui_theme.rs
+@@ -86,14 +86,20 @@ pub enum Face {
+     SemiBold,
+     /// Counts, timestamps and the boot screen's console lines.
+     Mono,
++    #[cfg(target_os = "android")]
++    Launcher,
+ }
+ struct Fonts {
+     faces: [FontRef<'static>; 4],
++    #[cfg(target_os = "android")]
++    launcher: FontRef<'static>,
+ }
+ impl Fonts {
+     fn load() -> Self {
+         let f = |b: &'static [u8]| FontRef::try_from_slice(b).expect("bundled font");
+         Self {
++            #[cfg(target_os = "android")]
++            launcher: f(include_bytes!("android/LauncherSC.ttf")),
+             faces: [
+                 f(horizon_theme::fonts::GEIST_REGULAR),
+                 f(horizon_theme::fonts::GEIST_MEDIUM),
+@@ -103,6 +109,10 @@ impl Fonts {
+         }
+     }
+     fn face(&self, f: Face) -> &FontRef<'static> {
++        #[cfg(target_os = "android")]
++        if f == Face::Launcher {
++            return &self.launcher;
++        }
+         &self.faces[f as usize]
+     }
+     /// The ab_glyph scale for an em size in pixels.
+@@ -344,6 +354,23 @@ impl<'a> Ui<'a> {
+         ui
+     }
+ 
++    #[cfg(target_os = "android")]
++    pub fn launcher_label(&self, text: &str) -> String {
++        // Escape unsupported code points for display only. Never change input or paths.
++        with_cache(self.atlas, |cache| {
++            use std::fmt::Write;
++            let font = cache.fonts.face(Face::Launcher);
++            let mut out = String::new();
++            for ch in text.chars() {
++                if ch.is_control() || font.glyph_id(ch).0 == 0 {
++                    let _ = write!(out, "[U+{:04X}]", ch as u32);
++                } else {
++                    out.push(ch);
++                }
++            }
++            out
++        })
++    }
+     pub fn fit_text(&self, face: Face, size: f32, text: &str, width: f32) -> String {
+         if self.measure(face, size, text) <= width {
+             return text.to_owned();

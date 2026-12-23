@@ -41,6 +41,12 @@ jobs:
           git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0003-lecm-offline-touch.patch"
           git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0003-lecm-offline-touch.patch"
           git diff --check
+      - name: 应用 LECM 中文启动器补丁
+        run: |
+          set -eu
+          git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0004-lecm-launcher.patch"
+          git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0004-lecm-launcher.patch"
+          git diff --check
       - name: 安装 Android 工具链
         run: |
           set -eu
