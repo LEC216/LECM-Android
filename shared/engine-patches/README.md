@@ -1,0 +1,2 @@
+# LECM 0.0.22 跨平台共享引擎
+固定上游 Horizon `41bdb7d7c8aa518970ffbe54736bea37b8337c68`。精确复用 LECM iOS main `1f5a1be8f2eb1c1cf884e9c32a3e399185b4c6e2` 中同字节的四个模组宿主补丁与两个光影修复补丁；SHA256SUMS 中保留应用顺序。Android 平台适配单独放在 0006-lecm-ios-022-parity.patch，包含完全相同的七个 .hmod、对应授权声明及 UI 素材。三个 UI/触控补丁 LECMUnifiedVideo、LECMTouchEditorToolbar、LECMHotbarInset 从同一 iOS 源码复用并扩展到 Android cfg，不改共同协议/API 级别。Noto Sans SC 字体基于原 OFL 同款 Sans2.004（523d033d6cb47f4a80c58a35753646f5c3608a78），500 字重静态子集，保留 OFL。所有 Hmod 在引擎源码下的 SHA256SUMS 核对；无 Java 模组、游戏资源、凭证或密钥。

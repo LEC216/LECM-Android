@@ -1,5 +1,14 @@
 # LECM-Android 项目状态
 
+## 2026-12-23 22:02 · 全面对齐 iOS 0.0.22
+
+- 当前基线 Android main `893dd096e75730e7ce083ab5c7962de07a27ac6a`，iOS 参考 `1f5a1be8f2eb1c1cf884e9c32a3e399185b4c6e2`；两端同固定 Horizon `41bdb7d7c8aa518970ffbe54736bea37b8337c68`、Mod API 11。严格复用四个共同宿主补丁、两个光影修复补丁和七个完全相同的 Hmod；额外将 iOS 已有的统一视频设置、触控编辑工具栏、物品栏上移适配到 Android。保留原版许可、Galaxy Apache-2.0 和 AppleSkin MIT/NOTICE。
+- 主页复用原图和新增官方服务器同尺寸卡片、原 iOS 背景图、真实状态请求在线/上限、后台停止发新查询、二次确认加入；普通开始游戏不携带服务器。游戏内多人列表默认 LECM 服务器仅添加一次，不覆盖现有列表或用户删除决定。服务器页与 iOS 一致支持名称/地址、保存/移除、真实状态和确认加入。
+- 设置页增加首次离线档案弹窗、昵称验证、多个昵称与当前档案选择；保留旧档案配置，不擅自暴露 Android 专属诊断、在线目录或额外页面。统一四栏、对应图标和余烬橙，启动器竖屏、游戏横屏；只展示 iOS 已有画质和触控设置，渲染比例使用同一引擎配置字段，触控灵敏度范围相同，新档案首装画质采用实际 iOS 0.0.22 源码的默认值，旧配置不覆盖。安卓系统文件提供器用于打开本地 Mods/Shaderpacks，模组文件自动检查并首次启用，保留原文件、旧开关、已删除预装包记录；无在线浏览。安卓文件操作适配系统沙盒，未照搬 UIKit/Metal。
+- 原生安装 worker 接 Android dataSync 前台服务（系统通知）、目录内 pending marker 与校验缓存恢复；强制结束或系统资源限制仍可能中断，恢复后重验已有缓存；资源数据尝试 BMCLAPI 并在错误/校验失败回退 Mojang 官方，元数据仍使用官方且固定引擎 JAR 校验不放宽。
+- 保留固定签名流程、包名 `cn.leclove.lecm.android.preview`、ARM64、存档及用户数据；APK versionName 0.0.22，versionCode 30（原29，避免覆盖安装降级）。两条手动 GitHub 工作流复用同一 `scripts/apply-lecm-022.sh` 验证共享补丁 SHA、回放与七个 Hmod CRC/SHA/API。旧 Android 签名 Secret/Variable 未读取、未修改。
+- 实际验证：固定上游独立 checkout 严格完整补丁回放，ARM64 cargo check（NDK28.2、Rust1.95.0），七个组件 SHA/CRC 完全一致，预装 receipt 三项测试、昵称/服务器合法性两项测试、公开资源审计7项、Android API35 前台服务与 Activity Java 编译检查通过；Noto Sans SC UI 文本字形核验。尚未生成签名 APK 或安卓真机/真实联机验证，不发布 Release。下一步按用户指令构建一次固定签名测试 APK，验证四模组、服务器、后台下载、界面、覆盖安装与存档。
+
 更新日期：2026-12-23
 
 ## 当前阶段

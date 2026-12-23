@@ -1,5 +1,5 @@
 name: Android ARM64 原生检查
-run-name: 验证 LECM 安卓主页与资源移植
+run-name: 验证 LECM 安卓 0.0.22 与 iOS 共用引擎和功能
 
 'on':
   workflow_dispatch:
@@ -49,6 +49,8 @@ jobs:
           git apply --check --whitespace=error "$GITHUB_WORKSPACE/patches/0005-lecm-local-resources.patch"
           git apply --whitespace=error "$GITHUB_WORKSPACE/patches/0005-lecm-local-resources.patch"
           git diff --check
+      - name: 应用 iOS 0.0.22 共享引擎与安卓适配
+        run: bash "$GITHUB_WORKSPACE/scripts/apply-lecm-022.sh"
       - name: 安装 Android 工具链
         run: |
           set -eu
@@ -61,6 +63,12 @@ jobs:
         run: rustup target add aarch64-linux-android
       - name: 运行 Android 资源审计测试
         run: python3 -m unittest discover -s tests -p test_android_release_audit.py
+      - name: 核验七个预装模组与用户数据保护
+        run: |
+          set -eu
+          rustc --edition=2024 --test crates/horizon-client/src/android/lecm_seed.rs -o "$RUNNER_TEMP/lecm-seed-tests"
+          "$RUNNER_TEMP/lecm-seed-tests"
+
       - name: 检查 ARM64 原生代码
         run: >-
           python3 tools/android_build.py --abi arm64-v8a --check --public
