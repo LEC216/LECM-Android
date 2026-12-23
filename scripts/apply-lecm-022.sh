@@ -17,6 +17,11 @@ git apply --whitespace=error "$patch"
 patch="$root/patches/0007-lecm-writable-document-root.patch"
 git apply --check --whitespace=error "$patch"
 git apply --whitespace=error "$patch"
+for name in 0008-lecm-responsive-launcher-mod-import 0009-lecm-launcher-chinese-font; do
+    patch="$root/patches/$name.patch"
+    git apply --check --whitespace=error "$patch"
+    git apply --whitespace=error "$patch"
+done
 git diff --check
 bundle=crates/horizon-client/src/android/lecm-bundled-mods
 (cd "$bundle" && sha256sum -c SHA256SUMS)

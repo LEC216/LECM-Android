@@ -1,0 +1,1460 @@
+--- a/crates/horizon-client/src/android/launcher_pages.rs
++++ b/crates/horizon-client/src/android/launcher_pages.rs
+@@ -85,6 +85,92 @@
+ pub(super) const CANVAS: u32 = color::hex(0x170f0d, 255);
+ const PANEL: u32 = color::hex(0x2b1c17, 255);
+ 
++// The launcher only presents Chinese status copy; the original technical error
++// remains in local logs. Paths, filenames and protocol/product names are unchanged.
++fn localized_status(status: &str) -> String {
++    if status.is_empty() || status.chars().any(|c| ('\u{3400}'..='\u{9fff}').contains(&c)) {
++        return status.to_owned();
++    }
++    let lower = status.to_ascii_lowercase();
++    let message = if lower.contains("previous session ended") {
++        "上次未正常退出，可能是闪退或系统结束了应用。"
++    } else if lower.contains("dns") || lower.contains("lookup address") {
++        "下载中断，无法解析下载地址。请检查网络或 DNS 后重试，已完成的文件会保留。"
++    } else if lower.contains("engine data") {
++        "安装包缺少引擎数据，请安装完整版本。"
++    } else if lower.contains("microsoft session") {
++        "正在准备 Microsoft 登录会话…"
++    } else if lower.contains("permission denied") {
++        "操作失败：文件访问权限不足，请检查文件权限后重试。"
++    } else if lower.contains("no space") || lower.contains("disk full") {
++        "存储空间不足，请腾出空间后重试。"
++    } else if lower.contains("import cancelled") {
++        "已取消导入。"
++    } else if lower.contains("download") || lower.contains("network") || lower.contains("http") {
++        "资源下载未完成，请检查网络后重试。"
++    } else if lower.contains("import") {
++        "模组或光影导入未完成，请检查文件格式后重试。"
++    } else if lower.contains("open") || lower.contains("file") {
++        "文件操作未完成，请检查文件后重试。"
++    } else {
++        "操作未完成，请重试。详细原因已记录在本地日志。"
++    };
++    message.to_owned()
++}
++
++fn line_h(font: f32) -> f32 {
++    (font * 1.45).round()
++}
++
++fn wrap_hint(ui: &Ui<'_>, font: f32, text: &str, width: f32) -> Vec<String> {
++    let mut lines = Vec::new();
++    let mut line = String::new();
++    for ch in text.chars() {
++        if ch == '\n' {
++            lines.push(std::mem::take(&mut line));
++            continue;
++        }
++        line.push(ch);
++        if ui.measure(Face::Launcher, font, &line) > width && line.chars().count() > 1 {
++            line.pop();
++            lines.push(std::mem::take(&mut line));
++            line.push(ch);
++        }
++    }
++    if !line.is_empty() {
++        lines.push(line);
++    }
++    lines
++}
++
++fn visible_text(ui: &mut Ui<'_>, x: f32, y: f32, font: f32, ink: u32, text: &str, top: f32, bottom: f32) {
++    if y >= top && y + line_h(font) <= bottom + 0.01 {
++        ui.text(Face::Launcher, font, x, y, ink, text);
++    }
++}
++
++fn draw_hints(ui: &mut Ui<'_>, x: f32, y: f32, font: f32, lines: &[String], top: f32, bottom: f32) {
++    for (i, text) in lines.iter().enumerate() {
++        visible_text(ui, x, y + i as f32 * line_h(font), font, color::MUTED, text, top, bottom);
++    }
++}
++
++fn panel_clipped(ui: &mut Ui<'_>, x: f32, y: f32, w: f32, h: f32, top: f32, bottom: f32) {
++    let a = y.max(top);
++    let b = (y + h).min(bottom);
++    if b > a {
++        ui.rounded(x, a, w, b - a, ((b - a) / 2.).min(18.), PANEL);
++    }
++}
++
++fn disabled_button(ui: &mut Ui<'_>, rect: [f32; 4], label: &str) {
++    let [x, y, w, h] = rect;
++    let font = 15_f32.min(h / 1.45);
++    let label = ui.fit_text(Face::Launcher, font, label, w - 16.);
++    ui.rounded(x, y, w, h, 14., PANEL);
++    ui.text(Face::Launcher, font, x + (w - ui.measure(Face::Launcher, font, &label)) * 0.5, y + (h - line_h(font)) * 0.5, color::MUTED, &label);
++}
++
+ pub(super) fn button(
+     ui: &mut Ui,
+     targets: &mut Vec<([f32; 4], Action)>,
+@@ -111,7 +197,7 @@
+         },
+     );
+     let padding = (w * 0.12).clamp(4.0, 12.0);
+-    let base = if w < 80.0 { 13.0 } else { 16.0 };
++    let base = (if w < 80.0 { 13.0_f32 } else { 16.0_f32 }).min(h / 1.45);
+     let font = if matches!(action, Action::Page(_)) {
+         (base * ((w - 2.0 * padding) / ui.measure(Face::Launcher, base, label).max(1.0)).min(1.0))
+             .max(9.0)
+@@ -122,12 +208,12 @@
+     ui.text(
+         Face::Launcher,
+         font,
+-        if matches!(action, Action::Play | Action::Page(_)) {
++        if !matches!(action, Action::Preference(_) | Action::Field(_) | Action::SelectOffline(_) | Action::Website) {
+             x + (w - ui.measure(Face::Launcher, font, &label)) * 0.5
+         } else {
+             x + padding
+         },
+-        y + (h - font) * 0.5 - 2.,
++        y + (h - line_h(font)).max(0.) * 0.5,
+         if accent { CANVAS } else { color::TEXT },
+         &label,
+     );
+@@ -236,23 +322,25 @@
+     if !fits {
+         lines = vec!["地址过长，请返回检查或旋转屏幕。".into()];
+     }
+-    let height = 116. + lines.len() as f32 * 24.;
++    let nominal = 116. + lines.len() as f32 * 24.;
++    let height = nominal.min((h - 8.).max(1.));
++    let unit = height / nominal;
+     let y = top + (h - height) * 0.5;
+     ui.rounded(x, y, width, height, 16., PANEL);
+     ui.text(
+         Face::Launcher,
+-        20.,
++        20. * unit,
+         x + 18.,
+-        y + 12.,
++        y + 12. * unit,
+         EMBER,
+         "确认加入服务器？",
+     );
+     for (i, line) in lines.iter().enumerate() {
+         ui.text(
+             Face::Launcher,
+-            16.,
++            16. * unit,
+             x + 18.,
+-            y + 46. + i as f32 * 24.,
++            y + (46. + i as f32 * 24.) * unit,
+             color::TEXT,
+             line,
+         );
+@@ -261,7 +349,7 @@
+     button(
+         ui,
+         targets,
+-        [x + 16., y + height - 60., bw, 44.],
++        [x + 16., y + height - 60. * unit, bw, 44. * unit],
+         "取消",
+         Action::Dismiss,
+         false,
+@@ -270,7 +358,7 @@
+         button(
+             ui,
+             targets,
+-            [x + 30. + bw, y + height - 60., bw, 44.],
++            [x + 30. + bw, y + height - 60. * unit, bw, 44. * unit],
+             "确认加入",
+             Action::ConfirmJoin,
+             true,
+@@ -373,9 +461,9 @@
+         let scale = ui.density / ui.batch.scale;
+         ui.batch
+             .fill(&gui.atlas, 0., 0., w * scale, h * scale, CANVAS);
+-        let compact = w < 700.;
+-        let margin = if compact { 20. } else { 32. };
+         let w = w - inset_x;
++        let compact = w < 700.;
++        let margin = if w < 340. { 12. } else if compact { 20. } else { 32. };
+         let nav_y = h - 58.;
+         let short = nav_y - inset_y < 300.;
+         let top = inset_y
+@@ -386,8 +474,11 @@
+             } else {
+                 24.
+             };
+-        let status = self.error.as_deref().unwrap_or(&self.catalog.status);
+-        let bottom = nav_y - if status.is_empty() || short { 8. } else { 50. };
++        let status_text = localized_status(self.error.as_deref().unwrap_or(&self.catalog.status));
++        let status = status_text.as_str();
++        let status_lines = if short { Vec::new() } else { wrap_hint(&ui, 14., status, w - 64.) };
++        let status_h = if status_lines.is_empty() { 8. } else { status_lines.len().min(3) as f32 * line_h(14.) + 12. };
++        let bottom = nav_y - status_h;
+         let width = (w - margin * 2.).min(860.);
+         let left = inset_x + (w - width) / 2.;
+         let active = if page.is_catalog() || page == Page::Installed {
+@@ -430,183 +521,188 @@
+         }
+         if page == Page::Servers {
+             let count = self.catalog.config.saved_servers.len();
+-            let row_h = 128.;
+-            let maximum = (top + 110. + count as f32 * row_h - bottom).max(0.);
++            let row_h = 148.;
++            let readable = crate::catalog::profile_data_readable(&self.home);
++            let intro = wrap_hint(&ui, 16., if readable {
++                "添加 Minecraft Java 服务器。状态查询不会加入游戏；要求正版验证的服务器需登录 Microsoft。"
++            } else {
++                "服务器列表读取失败，已保留原数据并暂停编辑。"
++            }, width);
++            let tail = wrap_hint(&ui, 14., if horizon_client::official_install::ready(&self.home) {
++                "使用手机上已准备好的 26.3 资源。"
++            } else {
++                "还没有准备好的资源。请先在「资源」页下载并准备；已下载文件会继续复用。"
++            }, width);
++            let header_h = line_h(32.) + 12. + intro.len() as f32 * line_h(16.) + 16.;
++            let list_offset = header_h + 44. + 18.;
++            let list_h = if count == 0 { line_h(16.) + 12. } else { count as f32 * row_h };
++            let maximum = (top + list_offset + list_h + 12. + tail.len() as f32 * line_h(14.) - bottom).max(0.);
+             self.catalog.scroll = self.catalog.scroll.clamp(0., maximum);
+             self.list_view = Some([top, bottom, maximum]);
+             let y = top - self.catalog.scroll;
+-            if y >= top && y + 40. <= bottom {
+-                ui.text(Face::Launcher, 25., left, y, EMBER, "服务器");
+-            }
++            visible_text(&mut ui, left, y, 32., color::TEXT, "服务器", top, bottom);
++            draw_hints(&mut ui, left, y + line_h(32.) + 12., 16., &intro, top, bottom);
+             let bw = (width - 10.) / 2.;
+             for (i, (label, action, accent)) in [
+                 ("添加服务器", Action::AddServer, true),
+                 ("刷新状态", Action::RefreshServers, false),
+-            ]
+-            .into_iter()
+-            .enumerate()
+-            {
+-                let rect = [left + i as f32 * (bw + 10.), y + 45., bw, 44.];
+-                self.list_targets.push((rect, action));
++            ].into_iter().enumerate() {
++                let rect = [left + i as f32 * (bw + 10.), y + header_h, bw, 44.];
++                let disabled = (action == Action::RefreshServers && count == 0)
++                    || (action == Action::AddServer && !readable);
++                if !disabled {
++                    self.list_targets.push((rect, action));
++                }
+                 if rect[1] >= top && rect[1] + rect[3] <= bottom {
+-                    button(&mut ui, &mut self.targets, rect, label, action, accent);
++                    if disabled { disabled_button(&mut ui, rect, label); }
++                    else { button(&mut ui, &mut self.targets, rect, label, action, accent); }
+                 }
+             }
+-            if count == 0 && y + 100. >= top && y + 122. <= bottom {
+-                ui.text(
+-                    Face::Launcher,
+-                    16.,
+-                    left,
+-                    y + 100.,
+-                    color::MUTED,
+-                    "还没有服务器。",
+-                );
++            if count == 0 {
++                visible_text(&mut ui, left, y + list_offset, 16., color::MUTED, "还没有服务器。", top, bottom);
+             }
+             for (i, entry) in self.catalog.config.saved_servers.iter().enumerate() {
+-                let cy = y + 99. + i as f32 * row_h;
+-                let join = [left + 14., cy + 73., bw - 18., 42.];
+-                let remove = [left + bw + 12., cy + 73., bw - 18., 42.];
++                let cy = y + list_offset + i as f32 * row_h;
++                let join = [left + 14., cy + 88., bw - 18., 42.];
++                let remove = [left + bw + 12., cy + 88., bw - 18., 42.];
+                 self.list_targets.push((join, Action::JoinSaved(i)));
+                 self.list_targets.push((remove, Action::RemoveSaved(i)));
+-                if cy < top || cy + 120. > bottom {
+-                    continue;
++                panel_clipped(&mut ui, left, cy, width, 140., top, bottom);
++                let name = ui.fit_text(Face::Launcher, 19., &ui.launcher_label(&entry.name), width - 28.);
++                let address = ui.fit_text(Face::Launcher, 13., &entry.address, width - 28.);
++                let status = ui.fit_text(Face::Launcher, 13., self.server_rows_status.get(&entry.address).map(String::as_str).unwrap_or("查询中…"), width - 28.);
++                visible_text(&mut ui, left + 14., cy + 8., 19., color::TEXT, &name, top, bottom);
++                visible_text(&mut ui, left + 14., cy + 40., 13., color::MUTED, &address, top, bottom);
++                visible_text(&mut ui, left + 14., cy + 62., 13., EMBER, &status, top, bottom);
++                for (rect, label, action, accent) in [
++                    (join, "加入", Action::JoinSaved(i), true),
++                    (remove, "移除", Action::RemoveSaved(i), false),
++                ] {
++                    if rect[1] >= top && rect[1] + rect[3] <= bottom {
++                        button(&mut ui, &mut self.targets, rect, label, action, accent);
++                    }
+                 }
+-                ui.rounded(left, cy, width, 120., 16., PANEL);
+-                ui.text(
+-                    Face::Launcher,
+-                    19.,
+-                    left + 14.,
+-                    cy + 9.,
+-                    color::TEXT,
+-                    &ui.fit_text(Face::Launcher, 19., &entry.name, width - 28.),
+-                );
+-                ui.text(
+-                    Face::Launcher,
+-                    13.,
+-                    left + 14.,
+-                    cy + 35.,
+-                    color::MUTED,
+-                    &ui.fit_text(Face::Launcher, 13., &entry.address, width - 28.),
+-                );
+-                ui.text(
+-                    Face::Launcher,
+-                    13.,
+-                    left + 14.,
+-                    cy + 53.,
+-                    EMBER,
+-                    self.server_rows_status
+-                        .get(&entry.address)
+-                        .map(String::as_str)
+-                        .unwrap_or("查询中…"),
+-                );
+-                button(
+-                    &mut ui,
+-                    &mut self.targets,
+-                    join,
+-                    "加入",
+-                    Action::JoinSaved(i),
+-                    true,
+-                );
+-                button(
+-                    &mut ui,
+-                    &mut self.targets,
+-                    remove,
+-                    "移除",
+-                    Action::RemoveSaved(i),
+-                    false,
+-                );
+             }
+-        } else if matches!(page, Page::Play | Page::Resources) {
+-            use horizon_client::official_install::InstallStage;
++            draw_hints(&mut ui, left, y + list_offset + list_h + 12., 14., &tail, top, bottom);
++        } else if page == Page::Play {
+             let ready = horizon_client::official_install::ready(&self.home);
+-            let progress = *self.install.lock().unwrap();
+-            let installing = self.worker.is_some();
+-            let server = &self.catalog.config.server;
+-
+-            let hero = if page == Page::Play {
+-                (bottom - top - 72.).clamp(96., 220.)
+-            } else if short {
+-                60.
++            let installing = self.worker.is_some() || self.mod_worker.is_some() || self.session_worker.is_some();
++            let hero = (bottom - top - 72.).clamp(96., 220.);
++            let hint = if ready {
++                "使用手机上已准备好的 26.3 资源。"
+             } else {
+-                96.
+-            };
+-            let maximum = if page == Page::Play {
+-                (top + hero * 2. + 148. - bottom).max(0.)
+-            } else {
+-                let n = self
+-                    .catalog
+-                    .local
+-                    .iter()
+-                    .filter(|e| {
+-                        matches!(
+-                            e.kind,
+-                            horizon_client::content_files::Kind::Mods
+-                                | horizon_client::content_files::Kind::Shaders
+-                        )
+-                    })
+-                    .count();
+-                (top + hero + 72. + 2. * 134. + n as f32 * 25. - bottom).max(0.)
++                "还没有准备好的资源。请先在「资源」页下载并准备；已下载文件会继续复用。"
+             };
++            let hints = wrap_hint(&ui, 14., hint, width);
++            let hint_h = hints.len() as f32 * line_h(14.);
++            let maximum = (top + hero * 2. + 12. + 54. + 12. + hint_h + 20. + 8. - bottom).max(0.);
+             self.catalog.scroll = self.catalog.scroll.clamp(0., maximum);
+             self.list_view = Some([top, bottom, maximum]);
+-            if page == Page::Servers && self.catalog.editing == Some("server") {
+-                self.catalog.scroll = (top + hero + 66. - bottom).clamp(0., maximum);
+-            }
+             let y = top - self.catalog.scroll;
+-            let (title, sub, detail) = match page {
+-                Page::Play => ("游玩", "Minecraft: Java Edition", "目标版本  26.3"),
+-                Page::Resources => (
+-                    "游戏资源",
+-                    "游戏下载  /  Minecraft Java 26.3",
+-                    "支持后台下载；勿强制关闭应用。",
+-                ),
+-                _ => (
+-                    "服务器",
+-                    "Minecraft Java 服务器地址",
+-                    "暂不支持状态查询。清空地址恢复单人游戏。",
+-                ),
+-            };
+-            let resource = page == Page::Resources;
+-            if resource {
+-                let a = y.max(top);
+-                let b = (y + hero + 76.).min(bottom);
+-                if b > a {
+-                    ui.rounded(left, a, width, b - a, ((b - a) / 2.).min(18.), PANEL);
+-                }
+-            }
++            let compact_hero = hero < 144.;
++            let inset = if compact_hero { 12. } else { 24. };
++            let small_font = if compact_hero { 12. } else { 13. };
++            let subtitle_font = if compact_hero { 15. } else { 17. };
++            let title_font = if compact_hero { 20. } else { 25. };
++            let gap = if compact_hero { 2. } else { 4. };
+             if y >= top && y + hero <= bottom {
+-                if page == Page::Play {
+-                    hero::draw(&mut ui, &mut self.hero_size, left, y, width, hero, false);
+-                } else if !resource {
+-                    ui.rounded(left, y, width, hero, 18., PANEL);
+-                }
+-                let home = page == Page::Play;
+-                let tx = left + if home { 24. } else { 16. };
+-                let ty = y + (hero - if home { 100. } else { 91. }).max(0.);
+-                ui.text(Face::Launcher, 25., tx, ty, color::TEXT, title);
+-                ui.text(Face::Launcher, 17., tx, ty + 34., color::TEXT, sub);
+-                if hero >= 96. {
+-                    ui.text(
+-                        Face::Launcher,
+-                        13.,
+-                        tx,
+-                        ty + 60.,
+-                        EMBER,
+-                        &ui.fit_text(Face::Launcher, 13., detail, width - 32.),
+-                    );
++                hero::draw(&mut ui, &mut self.hero_size, left, y, width, hero, false);
++                let detail_y = y + hero - inset.min(18.) - line_h(small_font);
++                let sub_y = detail_y - gap - line_h(subtitle_font);
++                let title_y = sub_y - gap - line_h(title_font);
++                for (size, yy, ink, label) in [
++                    (title_font, title_y, color::TEXT, "游玩"),
++                    (subtitle_font, sub_y, color::TEXT, "Minecraft: Java Edition"),
++                    (small_font, detail_y, EMBER, "目标版本  26.3"),
++                ] {
++                    let text = ui.fit_text(Face::Launcher, size, label, width - 2. * inset);
++                    ui.text(Face::Launcher, size, left + inset, yy, ink, &text);
+                 }
+             }
+             let first = y + hero + 12.;
+-            let pad = if resource { 12. } else { 0. };
+-            let primary = [left + pad, first, width - 2. * pad, 54.];
+-            if installing && page != Page::Servers {
+-                if first >= top && first + 54. <= bottom {
+-                    let fraction =
+-                        if matches!(progress.stage, InstallStage::Download) && progress.total > 0 {
+-                            Some((progress.done as f64 / progress.total as f64).clamp(0., 1.))
+-                        } else {
+-                            None
+-                        };
++            let primary = [left, first, width, 54.];
++            if first >= top && first + 54. <= bottom {
++                if installing {
++                    disabled_button(&mut ui, primary, "正在准备，请稍候");
++                } else {
++                    button(&mut ui, &mut self.targets, primary, "开始游戏", Action::Play, true);
++                }
++            }
++            if !installing {
++                self.list_targets.push((primary, Action::Play));
++            }
++            draw_hints(&mut ui, left, first + 66., 14., &hints, top, bottom);
++            let server_y = first + 66. + hint_h + 20.;
++            let button_height = if compact_hero { 30. } else { 42. };
++            let title_font = if compact_hero { 17. } else { 23. };
++            let count_font = if compact_hero { 12. } else { 15. };
++            let gap = if compact_hero { 4. } else { 10. };
++            let bottom_inset = if compact_hero { 6. } else { 16. };
++            let button_y = server_y + hero - bottom_inset - button_height;
++            let count_y = button_y - gap - line_h(count_font);
++            let title_y = count_y - gap - line_h(title_font);
++            let rect = [left + inset, button_y, width - 2. * inset, button_height];
++            if server_y >= top && server_y + hero <= bottom {
++                hero::draw(&mut ui, &mut self.server_hero_size, left, server_y, width, hero, true);
++                let title = ui.fit_text(Face::Launcher, title_font, "LECM 官方服务器", rect[2]);
++                ui.text(Face::Launcher, title_font, left + inset, title_y, color::TEXT, &title);
++                let online = format!("当前在线人数  {}", self.server_count);
++                let online = ui.fit_text(Face::Launcher, count_font, &online, rect[2]);
++                ui.text(Face::Launcher, count_font, left + inset, count_y, EMBER, &online);
++                if installing {
++                    disabled_button(&mut ui, rect, "加入服务器");
++                } else {
++                    button(&mut ui, &mut self.targets, rect, "加入服务器", Action::JoinOfficial, true);
++                }
++            }
++            if !installing {
++                self.list_targets.push((rect, Action::JoinOfficial));
++            }
++        } else if page == Page::Resources {
++            use horizon_client::{content_files::Kind, official_install::InstallStage};
++            let progress = *self.install.lock().unwrap();
++            let installing = self.worker.is_some();
++            let inner = width - 36.;
++            let head = wrap_hint(&ui, 16., "在安卓手机上下载并准备游戏资源。LECM 不附带游戏文件。", width);
++            let source = wrap_hint(&ui, 14., "优先使用国内 BMCLAPI；镜像失败时回退 Mojang 官方源。可能占用数百 MB。", width);
++            let background = wrap_hint(&ui, 14., "下载可在后台继续。请保持下载通知及网络连接，回到前台查看验证和资源生成，勿强制关闭应用。", inner);
++            let head_h = line_h(32.) + 10. + head.len() as f32 * line_h(16.) + 16. + source.len() as f32 * line_h(14.) + 20.;
++            let download_h = 18. + line_h(20.) + 12. + 54. + 12. + background.len() as f32 * line_h(14.) + 18.;
++            let mut cards = Vec::new();
++            for (kind, title, first_hint, second_hint, list_title) in [
++                (Kind::Mods, "模组", "已内置 AppleSkin、一键传送、OP 管理和布娃娃模组，首次启动会自动准备；已有模组和启停设置不会被覆盖。", "将信任的 .hmod 放到「系统文件 → LECM → Mods」，也可点击导入。下次开始游戏时自动检查，新的兼容模组会启用。", "Mods 中的模组"),
++                (Kind::Shaders, "光影", "将 .hshader 或 .zip 放到「系统文件 → LECM → Shader Packs」，也可点击导入。下次启动时同步，在游戏的「选项 → 视频设置 → 光影包」选择。", "能否启用取决于光影与当前引擎及安卓图形接口的兼容性。", "Shader Packs 中的光影"),
++            ] {
++                let info1 = wrap_hint(&ui, 14., first_hint, inner);
++                let info2 = wrap_hint(&ui, 14., second_hint, inner);
++                let files = self.catalog.local.iter().filter(|e| e.kind == kind).collect::<Vec<_>>();
++                let list_rows = files.len().max(1) as f32;
++                let h = 18. + line_h(20.) + 10. + info1.len() as f32 * line_h(14.) + 10.
++                    + info2.len() as f32 * line_h(14.) + 12. + 44. + 14. + line_h(17.) + 8.
++                    + list_rows * 28. + 16.;
++                cards.push((kind, title, info1, info2, list_title, files, h));
++            }
++            let total = head_h + download_h + 16. + cards.iter().map(|c| c.6 + 16.).sum::<f32>();
++            let maximum = (top + total - bottom).max(0.);
++            self.catalog.scroll = self.catalog.scroll.clamp(0., maximum);
++            self.list_view = Some([top, bottom, maximum]);
++            let y = top - self.catalog.scroll;
++            visible_text(&mut ui, left, y, 32., color::TEXT, "游戏资源", top, bottom);
++            let intro_y = y + line_h(32.) + 10.;
++            draw_hints(&mut ui, left, intro_y, 16., &head, top, bottom);
++            let source_y = intro_y + head.len() as f32 * line_h(16.) + 16.;
++            draw_hints(&mut ui, left, source_y, 14., &source, top, bottom);
++            let download_y = y + head_h;
++            panel_clipped(&mut ui, left, download_y, width, download_h, top, bottom);
++            let title_y = download_y + 18.;
++            visible_text(&mut ui, left + 18., title_y, 20., color::TEXT, "游戏下载", top, bottom);
++            let first = title_y + line_h(20.) + 12.;
++            let primary = [left + 18., first, inner, 54.];
++            if first >= top && first + 54. <= bottom {
++                if installing {
++                    let fraction = if matches!(progress.stage, InstallStage::Download) && progress.total > 0 {
++                        Some((progress.done as f64 / progress.total as f64).clamp(0., 1.))
++                    } else { None };
+                     let stage = match progress.stage {
+                         InstallStage::Metadata => "正在获取清单",
+                         InstallStage::Download => "正在下载",
+@@ -614,211 +710,57 @@
+                         InstallStage::WorldData => "正在准备资源",
+                         InstallStage::Finalize => "正在完成校验",
+                     };
+-                    ui.rounded(primary[0], first, primary[2], 54., 12., CANVAS);
+-                    let mut label = stage.to_owned();
+-                    if let Some(f) = fraction {
++                    ui.rounded(primary[0], first, primary[2], 54., 14., CANVAS);
++                    let label = if let Some(f) = fraction {
+                         let fill = primary[2] * f as f32;
+                         if fill >= 1. {
+-                            ui.rounded(
+-                                primary[0],
+-                                first,
+-                                fill,
+-                                54.,
+-                                (fill / 2.).min(12.),
+-                                color::hex(0x994419, 255),
+-                            );
++                            ui.rounded(primary[0], first, fill, 54., (fill / 2.).min(14.), color::hex(0x994419, 255));
+                         }
+-                        label = format!(
+-                            "{stage}  {}%  /  {:.1} MiB",
+-                            (f * 100.).floor(),
+-                            progress.total as f64 / 1048576.
+-                        );
+-                    }
+-                    ui.text(
+-                        Face::Launcher,
+-                        16.,
+-                        primary[0] + 10.,
+-                        first + 15.,
+-                        color::TEXT,
+-                        &ui.fit_text(Face::Launcher, 16., &label, primary[2] - 20.),
+-                    );
+-                }
+-            }
+-            let mut card = |rect: [f32; 4], label: &str, action, accent| {
+-                self.list_targets.push((rect, action));
+-                if rect[1] >= top && rect[1] + rect[3] <= bottom {
+-                    button(&mut ui, &mut self.targets, rect, label, action, accent);
+-                }
+-            };
+-            if page == Page::Servers {
+-                card(
+-                    primary,
+-                    if server.is_empty() {
+-                        "输入地址，例如 example.com:25565"
+-                    } else {
+-                        server
+-                    },
+-                    Action::Field("server"),
+-                    false,
+-                );
+-                if !server.is_empty() && !installing {
+-                    card(
+-                        [left, first + 72., width, 52.],
+-                        if ready {
+-                            "开始游戏并连接服务器"
+-                        } else {
+-                            "前往资源页"
+-                        },
+-                        if ready {
+-                            Action::Play
+-                        } else {
+-                            Action::Page(Page::Resources)
+-                        },
+-                        true,
+-                    );
+-                }
+-            } else if !installing {
+-                if ready && page == Page::Play {
+-                    card(primary, "开始游戏", Action::Play, true);
+-                } else if page == Page::Resources {
+-                    card(
+-                        primary,
+-                        if self.error.is_some() {
+-                            "重试下载"
+-                        } else {
+-                            "下载并准备资源"
+-                        },
+-                        Action::DownloadResources,
+-                        true,
+-                    );
++                        format!("{stage}  {}% / {:.1} MB", (f * 100.).floor(), progress.total as f64 / 1048576.)
++                    } else { stage.to_owned() };
++                    let text = ui.fit_text(Face::Launcher, 16., &label, inner - 24.);
++                    ui.text(Face::Launcher, 16., primary[0] + (inner - ui.measure(Face::Launcher, 16., &text)) * 0.5, first + (54. - line_h(16.)) * 0.5, color::TEXT, &text);
+                 } else {
+-                    card(
+-                        primary,
+-                        "前往资源页下载并准备",
+-                        Action::Page(Page::Resources),
+-                        true,
+-                    );
++                    let label = if self.error.is_some() { "重试下载" } else { "下载并准备资源" };
++                    button(&mut ui, &mut self.targets, primary, label, Action::DownloadResources, true);
+                 }
+             }
+-            if page == Page::Resources {
+-                use horizon_client::content_files::Kind;
+-                let mut cy = first + 74.;
+-                for (kind, title, detail) in [
+-                    (
+-                        Kind::Mods,
+-                        "模组",
+-                        "信任的 .hmod 放入 Mods，下次启动自动检查。",
+-                    ),
+-                    (
+-                        Kind::Shaders,
+-                        "光影",
+-                        ".hshader 或 .zip 放入 Shaderpacks，游戏内选择。",
+-                    ),
++            if !installing {
++                self.list_targets.push((primary, Action::DownloadResources));
++            }
++            draw_hints(&mut ui, left + 18., first + 66., 14., &background, top, bottom);
++            let mut cy = download_y + download_h + 16.;
++            for (kind, title, info1, info2, list_title, files, ch) in cards {
++                panel_clipped(&mut ui, left, cy, width, ch, top, bottom);
++                let mut yy = cy + 18.;
++                visible_text(&mut ui, left + 18., yy, 20., color::TEXT, title, top, bottom);
++                yy += line_h(20.) + 10.;
++                draw_hints(&mut ui, left + 18., yy, 14., &info1, top, bottom);
++                yy += info1.len() as f32 * line_h(14.) + 10.;
++                draw_hints(&mut ui, left + 18., yy, 14., &info2, top, bottom);
++                yy += info2.len() as f32 * line_h(14.) + 12.;
++                let bw = (inner - 10.) / 2.;
++                for (rect, label, action, accent) in [
++                    ([left + 18., yy, bw, 44.], "导入", Action::Import(kind), true),
++                    ([left + 18. + bw + 10., yy, bw, 44.], "打开文件夹", Action::OpenFolder(kind), false),
+                 ] {
+-                    let entries = self
+-                        .catalog
+-                        .local
+-                        .iter()
+-                        .filter(|e| e.kind == kind)
+-                        .collect::<Vec<_>>();
+-                    let ch = 120. + entries.len() as f32 * 25.;
+-                    let a = cy.max(top);
+-                    let b = (cy + ch).min(bottom);
+-                    if b > a {
+-                        ui.rounded(left, a, width, b - a, ((b - a) / 2.).min(18.), PANEL);
+-                    }
+-                    if cy >= top && cy + 30. <= bottom {
+-                        ui.text(Face::Launcher, 20., left + 14., cy + 9., EMBER, title);
+-                    }
+-                    if cy + 36. >= top && cy + 55. <= bottom {
+-                        ui.text(
+-                            Face::Launcher,
+-                            13.,
+-                            left + 14.,
+-                            cy + 36.,
+-                            color::TEXT,
+-                            &ui.fit_text(Face::Launcher, 13., detail, width - 28.),
+-                        );
+-                    }
+-                    let rect = [left + 14., cy + 64., width - 28., 38.];
+-                    self.list_targets.push((rect, Action::OpenFolder(kind)));
++                    self.list_targets.push((rect, action));
+                     if rect[1] >= top && rect[1] + rect[3] <= bottom {
+-                        button(
+-                            &mut ui,
+-                            &mut self.targets,
+-                            rect,
+-                            "打开文件夹",
+-                            Action::OpenFolder(kind),
+-                            false,
+-                        );
+-                    }
+-                    if entries.is_empty() && cy + 108. >= top && cy + 120. <= bottom {
+-                        ui.text(
+-                            Face::Launcher,
+-                            13.,
+-                            left + 14.,
+-                            cy + 104.,
+-                            color::MUTED,
+-                            "暂无文件",
+-                        );
+-                    }
+-                    for (i, entry) in entries.iter().enumerate() {
+-                        let yy = cy + 105. + i as f32 * 25.;
+-                        if yy >= top && yy + 23. <= bottom {
+-                            ui.text(
+-                                Face::Launcher,
+-                                14.,
+-                                left + 16.,
+-                                yy,
+-                                color::TEXT,
+-                                &ui.fit_text(Face::Launcher, 14., &entry.file, width - 32.),
+-                            );
+-                        }
++                        button(&mut ui, &mut self.targets, rect, label, action, accent);
+                     }
+-                    cy += ch + 14.;
+-                }
+-            } else if page == Page::Play {
+-                let server_y = first + 76.;
+-                if server_y >= top && server_y + hero <= bottom {
+-                    hero::draw(
+-                        &mut ui,
+-                        &mut self.server_hero_size,
+-                        left,
+-                        server_y,
+-                        width,
+-                        hero,
+-                        true,
+-                    );
+-                    let ty = server_y + (hero - 102.).max(8.);
+-                    ui.text(
+-                        Face::Launcher,
+-                        23.,
+-                        left + 24.,
+-                        ty,
+-                        color::TEXT,
+-                        "LECM 官方服务器",
+-                    );
+-                    ui.text(
+-                        Face::Launcher,
+-                        15.,
+-                        left + 24.,
+-                        ty + 35.,
+-                        EMBER,
+-                        &format!("当前在线人数  {}", self.server_count),
+-                    );
+                 }
+-                let rect = [left + 16., server_y + hero - 52., width - 32., 42.];
+-                if !installing && rect[1] >= top && rect[1] + rect[3] <= bottom {
+-                    button(
+-                        &mut ui,
+-                        &mut self.targets,
+-                        rect,
+-                        "加入服务器",
+-                        Action::JoinOfficial,
+-                        true,
+-                    );
+-                    self.list_targets.push((rect, Action::JoinOfficial));
++                yy += 44. + 14.;
++                visible_text(&mut ui, left + 18., yy, 17., color::TEXT, list_title, top, bottom);
++                yy += line_h(17.) + 8.;
++                if files.is_empty() {
++                    visible_text(&mut ui, left + 18., yy, 14., color::MUTED, "暂无文件", top, bottom);
++                }
++                for file in files {
++                    let name = ui.fit_text(Face::Launcher, 15., &ui.launcher_label(&file.file), inner);
++                    visible_text(&mut ui, left + 18., yy, 15., color::TEXT, &name, top, bottom);
++                    yy += 28.;
+                 }
++                cy += ch + 16.;
+             }
+         } else if page.is_catalog() {
+             let inline = short && w >= 620.;
+@@ -1257,42 +1199,56 @@
+             rows.extend([pref(Overall), pref(Horizontal), pref(Vertical)]);
+             let about_start = rows.len();
+             rows.push(("访问 LECM 官网", "leclove.cn".into(), Action::Website));
++            let header = wrap_hint(&ui, 16., "管理离线档案、画面和触控。", width);
++            let header_h = line_h(32.) + 12. + header.len() as f32 * line_h(16.) + 18.;
++            let profile_hint = if crate::catalog::profile_data_readable(&self.home) {
++                "未登录 Microsoft 时，开始游戏会使用所选昵称。离线档案不替代 Microsoft 登录。"
++            } else {
++                "离线档案读取失败，已保留原数据并暂停编辑。"
++            };
++            let graphics_hint = if self.preferences.as_ref().is_some_and(|v| v.horizon.battery && Frames.value(v) > 60) {
++                "修改会自动保存，下次启动游戏生效。渲染距离决定能看多远，模拟距离决定多远的区块会继续运作。游戏内的省电模式已开启，在世界中最多 60 帧。"
++            } else {
++                "修改会自动保存，下次启动游戏生效。渲染距离决定能看多远，模拟距离决定多远的区块会继续运作。"
++            };
+             let groups = [
+-                (0, "档案"),
+-                (graphics_start, "游戏画质"),
+-                (touch_start, "触控灵敏度"),
+-                (about_start, "关于 LECM"),
++                (0, "离线档案", profile_hint),
++                (graphics_start, "游戏画质", graphics_hint),
++                (touch_start, "触控灵敏度", "下次启动游戏生效。总灵敏度和两个方向的倍率相乘，不调整按键布局。"),
++                (about_start, "关于 LECM", "目标版本 26.3 · Horizon 直启"),
+             ];
+-            let row_height = if compact { 78. } else { 58. };
+-            let group_h = 44.;
+-            let maximum = (rows.len() as f32 * row_height + groups.len() as f32 * group_h
+-                - (bottom - top))
+-                .max(0.);
++            let groups = groups.map(|(start, title, hint)| {
++                let lines = wrap_hint(&ui, 14., hint, width - 36.);
++                let height = 18. + line_h(20.) + 8. + lines.len() as f32 * line_h(14.) + 12.;
++                (start, title, lines, height)
++            });
++            let row_height = if compact { 86. } else { 62. };
++            let maximum = (header_h + rows.len() as f32 * row_height + groups.iter().map(|g| g.3 + 14.).sum::<f32>()
++                - (bottom - top)).max(0.);
+             self.catalog.scroll = self.catalog.scroll.clamp(0., maximum);
+             self.list_view = Some([top, bottom, maximum]);
+-            let mut y = top - self.catalog.scroll;
+-            for (index, (start, title)) in groups.iter().copied().enumerate() {
++            let y0 = top - self.catalog.scroll;
++            visible_text(&mut ui, left, y0, 32., color::TEXT, "设置", top, bottom);
++            draw_hints(&mut ui, left, y0 + line_h(32.) + 12., 16., &header, top, bottom);
++            let mut y = y0 + header_h;
++            for (index, (start, title, hints, group_h)) in groups.iter().enumerate() {
+                 let end = groups.get(index + 1).map_or(rows.len(), |g| g.0);
+-                let next = y + group_h + (end - start) as f32 * row_height;
+-                let a = y.max(top);
+-                let b = (next - 6.).min(bottom);
+-                if b > a {
+-                    ui.rounded(left, a, width, b - a, ((b - a) / 2.).min(16.), PANEL);
+-                }
+-                if y >= top && y + 36. <= bottom {
+-                    ui.text(Face::Launcher, 18., left + 14., y + 6., EMBER, title);
+-                }
++                let next = y + group_h + (end - start) as f32 * row_height + 14.;
++                panel_clipped(&mut ui, left, y, width, next - y - 14., top, bottom);
++                visible_text(&mut ui, left + 18., y + 18., 20., color::TEXT, title, top, bottom);
++                draw_hints(&mut ui, left + 18., y + 18. + line_h(20.) + 8., 14., hints, top, bottom);
+                 y = next;
+             }
+-            let mut offset = 0.;
++            let mut offset = header_h;
+             for (i, (title, value, action)) in rows.into_iter().enumerate() {
+-                if groups.iter().any(|g| g.0 == i) {
+-                    offset += group_h;
++                if let Some((_, _, _, h)) = groups.iter().find(|g| g.0 == i) {
++                    if i != 0 { offset += 14.; }
++                    offset += h;
+                 }
+                 let y = top + offset - self.catalog.scroll;
+                 offset += row_height;
+                 let rect = if compact {
+-                    [left + 12., y + 22., width - 24., 44.]
++                    [left + 18., y + 28., width - 36., 44.]
+                 } else {
+                     [left + width * 0.36, y, width * 0.64 - 14., 44.]
+                 };
+@@ -1301,14 +1257,8 @@
+                 if y < top || y + row_height > bottom + 0.01 {
+                     continue;
+                 }
+-                ui.text(
+-                    Face::Launcher,
+-                    16.,
+-                    left + 14.,
+-                    y + if compact { 0. } else { 10. },
+-                    color::TEXT,
+-                    title,
+-                );
++                let title = ui.fit_text(Face::Launcher, 16., title, if compact { width - 36. } else { width * 0.36 - 24. });
++                ui.text(Face::Launcher, 16., left + 18., y + if compact { 0. } else { 10. }, color::TEXT, &title);
+                 if matches!(
+                     action,
+                     Action::PerformanceHints | Action::Immersive | Action::Cutout
+@@ -1356,26 +1306,8 @@
+             }
+         }
+         if !short {
+-            let mut remaining = status;
+-            for line in 0..2 {
+-                if remaining.is_empty() {
+-                    break;
+-                }
+-                let visible = ui.fit_text(Face::Launcher, 14., remaining, w - 64.);
+-                let prefix = if line == 0 {
+-                    visible.strip_suffix("...").unwrap_or(&visible)
+-                } else {
+-                    &visible
+-                };
+-                ui.text(
+-                    Face::Launcher,
+-                    14.,
+-                    inset_x + 32.,
+-                    nav_y - 48. + line as f32 * 19.,
+-                    color::MUTED,
+-                    prefix,
+-                );
+-                remaining = remaining.strip_prefix(prefix).unwrap_or_default();
++            for (i, text) in status_lines.iter().take(3).enumerate() {
++                ui.text(Face::Launcher, 14., inset_x + 32., nav_y - status_h + 4. + i as f32 * line_h(14.), color::MUTED, text);
+             }
+         }
+         if self.login.visible {
+@@ -1450,24 +1382,25 @@
+             );
+             let dw = (w - 24.).min(520.);
+             let dx = inset_x + (w - dw) / 2.;
+-            let dh = (h - inset_y - 16.).min(205.);
++            let dh = (h - inset_y - 16.).clamp(1., 205.);
++            let unit = dh / 205.;
+             let dy = inset_y + (h - inset_y - dh) / 2.;
+             ui.rounded(dx, dy, dw, dh, 18., PANEL);
+             ui.text(
+                 Face::Launcher,
+-                22.,
++                22. * unit,
+                 dx + 16.,
+-                dy + 8.,
++                dy + 8. * unit,
+                 EMBER,
+                 "新建离线档案",
+             );
+             ui.text(
+                 Face::Launcher,
+-                13.,
++                13. * unit,
+                 dx + 16.,
+-                dy + 40.,
++                dy + 40. * unit,
+                 color::TEXT,
+-                "使用 3–16 位英文字母、数字或下划线。",
++                &ui.fit_text(Face::Launcher, 13. * unit, "使用 3–16 位英文字母、数字或下划线。", dw - 32.),
+             );
+             let label = if self.catalog.offline_draft.is_empty() {
+                 "玩家昵称"
+@@ -1477,7 +1410,7 @@
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [dx + 16., dy + 62., dw - 32., 42.],
++                [dx + 16., dy + 62. * unit, dw - 32., 42. * unit],
+                 label,
+                 Action::Field("offline_name"),
+                 false,
+@@ -1486,7 +1419,7 @@
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [dx + 16., dy + dh - 50., bw, 40.],
++                [dx + 16., dy + dh - 50. * unit, bw, 40. * unit],
+                 "取消",
+                 Action::Dismiss,
+                 false,
+@@ -1494,7 +1427,7 @@
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [dx + 28. + bw, dy + dh - 50., bw, 40.],
++                [dx + 28. + bw, dy + dh - 50. * unit, bw, 40. * unit],
+                 "创建",
+                 Action::SaveOffline,
+                 true,
+@@ -1513,10 +1446,11 @@
+             );
+             let dw = (w - 24.).min(520.);
+             let dx = inset_x + (w - dw) / 2.;
+-            let dh = (h - inset_y - 16.).min(248.);
++            let dh = (h - inset_y - 16.).clamp(1., 248.);
++            let unit = dh / 248.;
+             let dy = inset_y + (h - inset_y - dh) / 2.;
+             ui.rounded(dx, dy, dw, dh, 18., PANEL);
+-            ui.text(Face::Launcher, 22., dx + 16., dy + 10., EMBER, "添加服务器");
++            ui.text(Face::Launcher, 22. * unit, dx + 16., dy + 10. * unit, EMBER, "添加服务器");
+             let (name, address) = (
+                 &self.catalog.server_name_draft,
+                 &self.catalog.server_address_draft,
+@@ -1524,7 +1458,7 @@
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [dx + 16., dy + 50., dw - 32., 42.],
++                [dx + 16., dy + 50. * unit, dw - 32., 42. * unit],
+                 if name.is_empty() {
+                     "名称（可选）"
+                 } else {
+@@ -1536,7 +1470,7 @@
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [dx + 16., dy + 100., dw - 32., 42.],
++                [dx + 16., dy + 100. * unit, dw - 32., 42. * unit],
+                 if address.is_empty() {
+                     "地址，例如 example.com:25565"
+                 } else {
+@@ -1549,7 +1483,7 @@
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [dx + 16., dy + dh - 50., bw, 40.],
++                [dx + 16., dy + dh - 50. * unit, bw, 40. * unit],
+                 "取消",
+                 Action::Dismiss,
+                 false,
+@@ -1557,7 +1491,7 @@
+             button(
+                 &mut ui,
+                 &mut self.targets,
+-                [dx + 28. + bw, dy + dh - 50., bw, 40.],
++                [dx + 28. + bw, dy + dh - 50. * unit, bw, 40. * unit],
+                 "保存",
+                 Action::SaveServer,
+                 true,
+@@ -1831,9 +1765,9 @@
+                 };
+                 let id = crate::document_store::folder_id(self.catalog.config.profile, folder);
+                 self.catalog.status = if crate::platform::open_documents(&id) {
+-                    "Opened in Files. Return here after copying files.".into()
++                    "已打开系统文件管理器，复制完成后返回启动器。".into()
+                 } else {
+-                    "Open the system Files app and choose Horizon Android.".into()
++                    "请打开系统文件管理器，选择 LECM。".into()
+                 };
+             }
+             Some(Action::Import(kind)) => {
+--- a/crates/horizon-client/src/android/lecm_seed.rs
++++ b/crates/horizon-client/src/android/lecm_seed.rs
+@@ -66,7 +66,17 @@
+         if replace {
+             fs::rename(&temp, path)?;
+         } else {
+-            // Unlike rename, a hard-link cannot overwrite an existing user file.
++            // Android SELinux denies app hard links (including into our own
++            // files directory). Use the same no-replace rename as document_store.
++            #[cfg(target_os = "android")]
++            rustix::fs::renameat_with(
++                rustix::fs::CWD,
++                &temp,
++                rustix::fs::CWD,
++                path,
++                rustix::fs::RenameFlags::NOREPLACE,
++            )?;
++            #[cfg(not(target_os = "android"))]
+             fs::hard_link(&temp, path)?;
+         }
+         Ok(())
+@@ -205,6 +215,18 @@
+         fs::remove_dir_all(p).unwrap();
+     }
+     #[test]
++    fn no_replace_is_atomic_and_preserves_existing_files() {
++        let p = scratch("no-replace");
++        let destination = p.join("test.hmod");
++        atomic_write(&destination, b"first", false).unwrap();
++        assert_eq!(fs::read(&destination).unwrap(), b"first");
++        let error = atomic_write(&destination, b"second", false).unwrap_err();
++        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
++        assert_eq!(fs::read(&destination).unwrap(), b"first");
++        assert_eq!(fs::read_dir(&p).unwrap().count(), 1);
++        fs::remove_dir_all(p).unwrap();
++    }
++    #[test]
+     fn preserves_user_file() {
+         let p = scratch("user");
+         fs::create_dir(p.join("horizon-mods")).unwrap();
+--- a/crates/horizon-client/src/android/launcher.rs
++++ b/crates/horizon-client/src/android/launcher.rs
+@@ -102,7 +102,7 @@
+             if let Err(error) = catalog.config.save(&home) {
+                 log::warn!("Could not save graphics recovery choice: {error}");
+             }
+-            catalog.status = "Previous Vulkan startup was interrupted. Using OpenGL ES recovery; you can change Rendering mode in Settings.".into();
++            catalog.status = "上次 Vulkan 启动中断，已使用 OpenGL ES 兼容模式恢复。".into();
+         }
+         crate::configure_input_mode(catalog.config.input_host);
+         crate::device_runtime::configure(catalog.config.device);
+@@ -368,7 +368,7 @@
+                 let id = self.catalog.config.microsoft_client_id.clone();
+                 let (sender, receiver) = mpsc::channel();
+                 self.session_worker = Some(receiver);
+-                self.catalog.status = "Preparing Microsoft session...".into();
++                self.catalog.status = "正在准备 Microsoft 登录会话…".into();
+                 std::thread::spawn(move || {
+                     let result = (|| {
+                         login::Login::session(&id)?
+@@ -466,7 +466,7 @@
+             return Ok(());
+         }
+         if !self.home.join("engine-data.zip").is_file() {
+-            return Err("This APK is missing its engine data. Install a complete build.".into());
++            return Err("安装包缺少引擎数据，请安装完整版本。".into());
+         }
+         self.error = None;
+         std::fs::write(
+@@ -788,7 +788,7 @@
+             if let Err(error) = result {
+                 let message = error.to_string();
+                 if message.contains("Dns Failed") || message.contains("lookup address") {
+-                    self.fail("Minecraft download interrupted: DNS could not resolve the download host. Check your connection, VPN or Private DNS, then retry Download. Completed files are kept.");
++                    self.fail("下载中断，无法解析下载地址。请检查网络或 DNS 后重试，已完成文件会保留。");
+                 } else {
+                     self.fail(error);
+                 }
+@@ -807,7 +807,7 @@
+         if let Some(notice) = crate::documents::poll() {
+             self.catalog.status = notice.text;
+             if notice.changed {
+-                self.catalog.status = "已导入，下次启动时自动检查。".into();
++                self.mods_ready = false;
+                 self.catalog.refresh(&self.home);
+                 self.catalog.page = Page::Resources;
+             }
+--- a/crates/horizon-client/src/android/documents.rs
++++ b/crates/horizon-client/src/android/documents.rs
+@@ -71,6 +71,28 @@
+         .conflict
+         .is_some()
+ }
++fn kind_name(kind: Kind) -> &'static str {
++    match kind {
++        Kind::Mods => "模组",
++        Kind::Shaders => "光影",
++        Kind::Packs => "资源包",
++    }
++}
++
++fn import_error(error: &str) -> String {
++    if error.chars().any(|ch| ('\u{3400}'..='\u{9fff}').contains(&ch)) {
++        return error.to_owned();
++    }
++    let lower = error.to_ascii_lowercase();
++    if lower.contains("permission denied") {
++        "文件权限不足，导入失败；原有文件未被修改。".into()
++    } else if lower.contains("no space") {
++        "存储空间不足，导入失败。".into()
++    } else {
++        "导入失败，请确认文件格式、完整性与当前引擎兼容。".into()
++    }
++}
++
+ fn notice(text: impl Into<String>, changed: bool) {
+     let text = text.into();
+     let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
+@@ -94,7 +116,7 @@
+ pub fn poll() -> Option<Notice> {
+     if crate::document_provider::take_changes() {
+         return Some(Notice {
+-            text: "Content files changed. Reload packs to apply.".into(),
++            text: "本地文件已更新，下次启动游戏时自动检查。".into(),
+             changed: true,
+             kind: None,
+         });
+@@ -107,24 +129,25 @@
+ }
+ pub fn begin(kind: Kind, home: PathBuf) -> std::result::Result<(), String> {
+     if busy() {
+-        return Err("Finish or cancel the current import first".into());
++        return Err("请先完成或取消当前导入。".into());
+     }
+     CANCEL.store(false, Ordering::Relaxed);
+     crate::platform::hide();
+     let cache = crate::platform::cache_dir()
+-        .ok_or("Could not access the Android import cache")?
++        .ok_or("无法访问安卓导入缓存，请检查可用空间。")?
+         .join("content-imports");
+     STATE.lock().unwrap_or_else(|e| e.into_inner()).request = Some(Request { kind, home, cache });
+     if !crate::native_ime::pick_document() {
+-        picker_failed("Android document picker is unavailable");
+-        return Err("Android document picker is unavailable".into());
++        picker_failed("系统文件选择器不可用，请重试。");
++        return Err("系统文件选择器不可用，请重试。".into());
+     }
+-    notice(format!("Choose a {} file", kind.label()), false);
++    notice(format!("请选择{}文件。", kind_name(kind)), false);
+     Ok(())
+ }
+ pub fn picker_failed(error: &str) {
++    log::warn!("LECM picker: {error}");
+     STATE.lock().unwrap_or_else(|e| e.into_inner()).request = None;
+-    notice(error, false);
++    notice("系统文件选择器不可用，请重试。", false);
+ }
+ /// Called by the approved Activity result bridge, never from a game tick.
+ /// Keep a conventional JNI export as well as explicit registration: Android
+@@ -146,11 +169,11 @@
+         .request
+         .take();
+     let Some(pending) = pending else {
+-        notice("Import interrupted. Choose the file again.", false);
++        notice("导入已中断，请重新选择文件。", false);
+         return;
+     };
+     if result != -1 || uri.is_null() {
+-        notice("Import cancelled", false);
++        notice("已取消导入。", false);
+         return;
+     }
+     let setup = (|| -> jni::errors::Result<_> {
+@@ -160,11 +183,11 @@
+     })();
+     let Ok((vm, activity, uri)) = setup else {
+         let _ = env.exception_clear();
+-        notice("Could not read the selected document", false);
++        notice("无法读取所选文件，请重试。", false);
+         return;
+     };
+     if !uri.starts_with("content://") || uri.len() > 8192 {
+-        notice("Unsupported document URI", false);
++        notice("不支持所选文件的位置。", false);
+         return;
+     }
+     STATE.lock().unwrap_or_else(|e| e.into_inner()).working = true;
+@@ -188,29 +211,31 @@
+             })();
+             STATE.lock().unwrap_or_else(|e| e.into_inner()).working = false;
+             if let Err(error) = result {
+-                notice(format!("Import failed: {error}"), false);
++                log::warn!("LECM import: {error}");
++        notice(import_error(&error.to_string()), false);
+             }
+         });
+     if let Err(error) = spawned {
+         STATE.lock().unwrap_or_else(|e| e.into_inner()).working = false;
+-        notice(format!("Import failed: {error}"), false);
++        log::warn!("LECM import: {error}");
++        notice(import_error(&error.to_string()), false);
+     }
+ }
+ fn stage(request: Request, mut input: std::fs::File, name: String) -> Result<()> {
+     if !content_files::plain_name(&name) || !request.kind.accepts(&name) {
+-        return Err("Selected file has the wrong extension for this folder".into());
++        return Err("文件后缀不符合当前目录要求。".into());
+     }
+     let dir = request.home.join(request.kind.folder());
+     std::fs::create_dir_all(&dir)?;
+     if std::fs::symlink_metadata(&dir)?.file_type().is_symlink() {
+-        return Err("Refusing a redirected content directory".into());
++        return Err("内容目录位置异常，已停止导入。".into());
+     }
+     std::fs::create_dir_all(&request.cache)?;
+     if std::fs::symlink_metadata(&request.cache)?
+         .file_type()
+         .is_symlink()
+     {
+-        return Err("Refusing a redirected import cache".into());
++        return Err("导入缓存位置异常，已停止导入。".into());
+     }
+     for entry in std::fs::read_dir(&request.cache)?.flatten() {
+         let name = entry.file_name().to_string_lossy().into_owned();
+@@ -227,14 +252,14 @@
+             .open(&staged)?;
+         content_files::copy_bounded(&mut input, &mut output, |bytes| {
+             notice(
+-                format!("Importing {}: {} KiB", request.kind.label(), bytes / 1024),
++                format!("正在导入{}：{} KB", kind_name(request.kind), bytes / 1024),
+                 false,
+             );
+             !CANCEL.load(Ordering::Relaxed)
+         })?;
+         output.sync_all()?;
+         drop(output);
+-        notice("Checking archive...", false);
++        notice("正在检查压缩包…", false);
+         let native_shader = content_files::validate(&staged, request.kind, &name, || {
+             CANCEL.load(Ordering::Relaxed)
+         })?;
+@@ -250,10 +275,10 @@
+             name
+         };
+         if !content_files::plain_name(&name) {
+-            return Err("Package has an invalid ID or filename".into());
++            return Err("模组标识或文件名无效。".into());
+         }
+         if CANCEL.load(Ordering::Relaxed) {
+-            return Err("Import cancelled".into());
++            return Err("已取消导入。".into());
+         }
+         let target = dir.join(name);
+         if target.exists() {
+@@ -263,16 +288,19 @@
+                 target,
+             });
+             notice(
+-                "File already exists: choose Keep both, Replace or Cancel",
++                "同名文件已存在，请选择替换或取消；光影可保留两者。",
+                 false,
+             );
+         } else {
+-            std::fs::rename(&staged, &target)?;
++            rustix::fs::renameat_with(
++                rustix::fs::CWD, &staged, rustix::fs::CWD, &target,
++                rustix::fs::RenameFlags::NOREPLACE,
++            )?;
+             imported(
+                 format!(
+-                    "Imported {} into {}. Enable it in game settings.",
++                    "已导入 {} 到{}，下次启动游戏时自动检查。",
+                     target.file_name().unwrap_or_default().to_string_lossy(),
+-                    request.kind.label()
++                    kind_name(request.kind)
+                 ),
+                 request.kind,
+             );
+@@ -295,7 +323,7 @@
+     };
+     if matches!(choice, Choice::Cancel) {
+         let _ = std::fs::remove_file(c.staged);
+-        notice("Import cancelled", false);
++        notice("已取消导入。", false);
+         return;
+     }
+     let result = (|| -> Result<()> {
+@@ -303,12 +331,12 @@
+             && std::fs::symlink_metadata(&c.target)
+                 .is_ok_and(|m| !m.is_file() || m.file_type().is_symlink())
+         {
+-            return Err("Cannot replace a folder or symbolic link".into());
++            return Err("不能替换文件夹或符号链接。".into());
+         }
+         if matches!(choice, Choice::KeepBoth) {
+             if c.kind == Kind::Mods {
+                 return Err(
+-                    "A mod ID cannot be installed twice; choose Replace to update it".into(),
++                    "不能重复安装同一模组标识；如要更新，请选择替换。".into(),
+                 );
+             }
+             let mut stem = c
+@@ -329,7 +357,7 @@
+             let dir = c
+                 .target
+                 .parent()
+-                .ok_or("Invalid content folder")?
++                .ok_or("内容文件夹无效。")?
+                 .to_owned();
+             for i in 1..=10000 {
+                 let candidate = dir.join(format!("{stem} ({i}).{ext}"));
+@@ -338,21 +366,29 @@
+                     break;
+                 }
+                 if i == 10000 {
+-                    return Err("Too many filename conflicts".into());
++                    return Err("同名文件过多，请整理后重试。".into());
+                 }
+             }
+         }
+-        std::fs::rename(&c.staged, &c.target)?;
++        if matches!(choice, Choice::Replace) {
++            std::fs::rename(&c.staged, &c.target)?;
++        } else {
++            rustix::fs::renameat_with(
++                rustix::fs::CWD, &c.staged, rustix::fs::CWD, &c.target,
++                rustix::fs::RenameFlags::NOREPLACE,
++            )?;
++        }
+         Ok(())
+     })();
+     match result {
+         Ok(()) => imported(
+-            "Import completed. Enable it in Installed or game settings.",
++            "导入完成，下次启动游戏时自动检查。",
+             c.kind,
+         ),
+         Err(e) => {
+             let _ = std::fs::remove_file(c.staged);
+-            notice(format!("Import failed: {e}"), false);
++            log::warn!("LECM import: {e}");
++            notice(import_error(&e.to_string()), false);
+         }
+     }
+ }
+@@ -362,7 +398,7 @@
+     if conflict() {
+         resolve(Choice::Cancel);
+     } else {
+-        notice("Import cancelled", false);
++        notice("已取消导入。", false);
+     }
+ }
+ pub fn tap(x: f32, y: f32) -> bool {
+@@ -407,19 +443,19 @@
+                 .to_string_lossy()
+                 .into_owned(),
+             if c.kind == Kind::Mods {
+-                vec![("Replace", Choice::Replace), ("Cancel", Choice::Cancel)]
++                vec![("替换", Choice::Replace), ("取消", Choice::Cancel)]
+             } else {
+                 vec![
+-                    ("Keep both", Choice::KeepBoth),
+-                    ("Replace", Choice::Replace),
+-                    ("Cancel", Choice::Cancel),
++                    ("保留两者", Choice::KeepBoth),
++                    ("替换", Choice::Replace),
++                    ("取消", Choice::Cancel),
+                 ]
+             },
+         )
+     } else {
+         (
+             s.toast.as_ref().map(|v| v.0.clone()).unwrap_or_default(),
+-            vec![("Cancel", Choice::Cancel)],
++            vec![("取消", Choice::Cancel)],
+         )
+     };
+     let w = 440.0f32.min(ui.w - 24.0);
+@@ -434,19 +470,19 @@
+     ui.rounded(0.0, 0.0, ui.w, ui.h, 0.0, rgba(0, 0, 0, 180));
+     ui.rounded(x, y, w, height, 2.0, color::BG);
+     ui.text(
+-        Face::Medium,
++        Face::Launcher,
+         20.0,
+         x + 12.0,
+         y + 12.0,
+         color::TEXT,
+         if s.conflict.is_some() {
+-            "File exists"
++            "同名文件已存在"
+         } else {
+-            "Importing file"
++            "正在导入文件"
+         },
+     );
+-    let name = ui.fit_text(Face::Regular, 16.0, &name, w - 24.0);
+-    ui.text(Face::Regular, 16.0, x + 12.0, y + 46.0, color::MUTED, &name);
++    let name = ui.fit_text(Face::Launcher, 16.0, &ui.launcher_label(&name), w - 24.0);
++    ui.text(Face::Launcher, 16.0, x + 12.0, y + 46.0, color::MUTED, &name);
+     let width = (w - 24.0) / choices.len() as f32;
+     for (i, (label, choice)) in choices.into_iter().enumerate() {
+         let rect = if vertical {
+@@ -456,7 +492,7 @@
+         };
+         ui.rounded(rect[0], rect[1], rect[2], rect[3], 2.0, color::RAISED);
+         ui.text(
+-            Face::Medium,
++            Face::Launcher,
+             16.0,
+             rect[0] + 8.0,
+             rect[1] + 7.0,
+--- a/crates/horizon-client/src/android/diagnostics.rs
++++ b/crates/horizon-client/src/android/diagnostics.rs
+@@ -248,8 +248,8 @@
+         .ok()
+         .and_then(|b| serde_json::from_slice::<Value>(&b).ok());
+     match previous {
+-        Some(v) if v["clean_exit"] != true => format!("Previous session ended without a clean exit; last phase: {}. This may be a crash or an Android process kill. Export diagnostics before reporting.", v["phase"].as_str().unwrap_or("unknown")),
+-        _ => "Export one diagnostic ZIP to send with your report. It includes local logs, Android exit history and retained performance recordings. Review before sharing.".into(),
++        Some(v) if v["clean_exit"] != true => "上次未正常退出，可能是闪退或系统结束了应用。".into(),
++        _ => "可导出诊断压缩包，包含本地日志、退出记录和性能记录；分享前请检查。".into(),
+     }
+ }
+ /// Best-effort redaction, not a promise that arbitrary third-party text is public.
