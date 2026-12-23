@@ -1,6 +1,9 @@
 # LECM-Android 项目状态
 
-## 2026-12-23 23:00 · 0.0.22 固定签名测试包完成
+## 2026-12-24 00:22 · 文件管理器复制目的地缺少 LECM
+
+- 用户真机红魔 NX809J 复制四个模组后展开系统文件管理器侧栏，未显示 LECM。核验固定上游和实际 0006：Android DocumentsProvider 已注册、当前档案 Mods 映射私有 horizon-mods，但根节点 flags=18 缺 FLAG_SUPPORTS_CREATE (1)。AOSP DocumentsUI 在 ACTION_PICK_COPY_DESTINATION 中排除缺少该位的根节点。新增 0007 最小修复 flags=19，仅允许系统展示现有目录入口，虚拟根、可写目录白名单、用户文件、模组、引擎、界面和签名均不改。添加回归断言，含可写标志、Mods 支持创建及虚拟根禁止直接写入。
+- 独立获取固定上游 document_store.rs，真实 0006 相关 hunk 与 0007 按顺序严格应用通过；静态标志、目录及虚拟根断言核验通过。当前环境无 Cargo，新增 Rust 测试尚未执行，尚未构建 APK 或真机复验。现有 0.0.22 内置四模组无需重复安装。待下一次手动构建后在 NX809J 复验复制目标出现、进入 Mods、复制测试 .hmod 和启动自动识别。\n\n## 2026-12-23 23:00 · 0.0.22 固定签名测试包完成
 
 - 源码提交 `748319270de5dfc87e7ec9a96d82c27357c7c714`（作者及提交者均核验为其实我也没上过学 <02.16@leclove.cn>）。[手动构建 #7](https://github.com/LEC216/LECM-Android/actions/runs/51358070601) 22:53 成功；预检、ARM64 Rust 与 Gradle、七模组校验、资源审计 7 项、预装用户数据保护 3 项、最终签名与上传全部通过。实际最终包名 `cn.leclove.lecm.android.preview`、minSdk 28、arm64-v8a、唯一固定签名证书 SHA256 `b03d0dee98b39b82386f125439691630a3c719f329f527eb64d8800d195012ec`，与 #6 一致。APK SHA256 `163a9e294fcaff5bb4893f5e4cccf38b40afe24444111b5371ca1be353fbe978`。[最终签名 ZIP](https://github.com/LEC216/LECM-Android/actions/runs/51358070601/artifacts/17673339227) 37,734,881 字节，SHA256 `447c5ff134e38b760600a070d2b8b82f07c4977cdfeec637b2bdd08852c26f2b`，2027-03-23 到期。已交付下载链接，用户确认看到、不需重复发送；未发布 Release；线上签名与包体日志核验通过，未独立复验最终 APK。冷启动、覆盖安装、首次档案、游戏进入、真实联网和模组效果仍待真机验证。用户要求切回项目一处理服务器镜像，安卓监控结束；不重复构建。
 

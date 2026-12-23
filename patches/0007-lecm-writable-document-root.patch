@@ -1,0 +1,29 @@
+--- a/crates/horizon-client/src/android/document_store.rs
++++ b/crates/horizon-client/src/android/document_store.rs
+@@ -254,8 +254,10 @@
+         world_access(id)?;
+     }
+     match op {
++        // Android DocumentsUI excludes roots lacking FLAG_SUPPORTS_CREATE (1)
++        // from copy destinations, even when child directories allow writes.
+         "roots" => Ok(json!([{"root_id": ROOT, "document_id": ROOT,
+-            "title": "LECM", "flags": 18, "mime_types": "*/*"}])),
++            "title": "LECM", "flags": 19, "mime_types": "*/*"}])),
+         "document" => Ok(json!([row(home, id)?])),
+         "children" => Ok(json!(children(home, id)?)),
+         "child" => Ok(json!(is_child(home, id, arg))),
+@@ -372,9 +374,14 @@
+                 .as_nanos()
+         ));
+         fs::create_dir_all(&home).unwrap();
++        let advertised = call(&home, "roots", "", "").unwrap();
++        assert_eq!(advertised[0]["title"], "LECM");
++        assert_eq!(advertised[0]["flags"].as_u64().unwrap() & 1, 1);
+         let roots = children(&home, ROOT).unwrap();
+         assert_eq!(roots.len(), 5);
+         assert_eq!(roots[0]["document_id"], "p0/mods");
++        assert_eq!(roots[0]["flags"].as_u64().unwrap() & 8, 8);
++        assert!(call(&home, "create", ROOT, "should-not-create.hmod").is_err());
+         for id in [
+             "../tokens",
+             "p0/mods/../account.json",

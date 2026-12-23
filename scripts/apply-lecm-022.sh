@@ -14,6 +14,9 @@ done
 patch="$root/patches/0006-lecm-ios-022-parity.patch"
 git apply --check --whitespace=error "$patch"
 git apply --whitespace=error "$patch"
+patch="$root/patches/0007-lecm-writable-document-root.patch"
+git apply --check --whitespace=error "$patch"
+git apply --whitespace=error "$patch"
 git diff --check
 bundle=crates/horizon-client/src/android/lecm-bundled-mods
 (cd "$bundle" && sha256sum -c SHA256SUMS)
