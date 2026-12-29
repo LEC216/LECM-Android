@@ -1,0 +1,14 @@
+diff --git a/packaging/android/build.gradle b/packaging/android/build.gradle
+index 00133bd..7c9d8f1 100644
+--- a/packaging/android/build.gradle
++++ b/packaging/android/build.gradle
+@@ -7,7 +7,7 @@ android {
+         applicationId providers.gradleProperty('appId').getOrElse('dev.horizon.android')
+         minSdk providers.gradleProperty('minSdk').getOrElse('28').toInteger()
+         targetSdk 35
+-        versionCode 30
+-        versionName '0.0.22'
++        versionCode 31
++        versionName '0.0.23'
+         ndk { abiFilters providers.gradleProperty('abi').get() }
+     }

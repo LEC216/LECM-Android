@@ -1,0 +1,558 @@
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index af467c7..8b3d867 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -16350,6 +16350,7 @@ impl Game<'_> {
+             if self.pad.touch.editor.is_some() {
+                 self.pad.touch.cancel_editor();
+                 self.settings.touch = self.pad.touch.settings.clone();
++                let _ = self.pad_back();
+                 self.pause = false;
+                 return;
+             }
+@@ -16371,6 +16372,7 @@ impl Game<'_> {
+         {
+             self.pad.touch.cancel_editor();
+             self.settings.touch = self.pad.touch.settings.clone();
++            let _ = self.pad_back();
+             self.pause = false;
+             return;
+         }
+@@ -16398,6 +16400,7 @@ impl Game<'_> {
+                 }
+                 if self.pad.touch.editor.is_none() {
+                     self.settings.touch = self.pad.touch.settings.clone();
++                    let _ = self.pad_back();
+                 }
+                 if std::mem::take(&mut self.pad.touch.clicked) {
+                     self.audio.play_button_click();
+diff --git a/crates/horizon-client-render/src/graphics_ui.rs b/crates/horizon-client-render/src/graphics_ui.rs
+index 78fdbcd..cf6eac4 100644
+--- a/crates/horizon-client-render/src/graphics_ui.rs
++++ b/crates/horizon-client-render/src/graphics_ui.rs
+@@ -393,15 +393,17 @@ const LOD_STEPS: [u32; 18] = [
+     crate::lod::MAX_CHUNKS,
+ ];
+ 
++const VIDEO_TABS: [&str; 5] = ["常用", "画质", "光影", "性能", "高级"];
++
+ fn unified_rows(preset: Row) -> Vec<Row> {
+-    let mut groups: [Vec<Row>; 4] = std::array::from_fn(|_| Vec::new());
++    let mut groups: [Vec<Row>; 5] = std::array::from_fn(|_| Vec::new());
+     groups[0].push(preset);
+     for row in rows(Level::Advanced) {
+         let Row::Setting(setting) = &row else { continue; };
+         let group = match setting.item {
+             Item::Vanilla(Opt::RenderDistance | Opt::Fov | Opt::MaxFps | Opt::Vsync
+-                | Opt::GuiScale | Opt::Gamma)
+-            | Item::Horizon(H::ResolutionScale) => 0,
++                | Opt::GuiScale | Opt::Gamma | Opt::SimulationDistance)
++            | Item::Horizon(H::ResolutionScale | H::BatteryMode) => 0,
+             Item::Vanilla(Opt::Clouds | Opt::CloudRange)
+             | Item::Horizon(H::Sky | H::Fog | H::Weather | H::ShadowCache) => 2,
+             Item::Vanilla(Opt::EntityDistance | Opt::SmoothLighting | Opt::Mipmaps
+@@ -409,23 +411,20 @@ fn unified_rows(preset: Row) -> Vec<Row> {
+                 | Opt::ImprovedTransparency)
+             | Item::Horizon(H::AnimatedTextures | H::DitherCutoutMips | H::Antialiasing
+                 | H::Upscaling) => 1,
+-            Item::Horizon(H::GraphicsApi) => continue,
+-            _ => 3,
++            Item::Horizon(H::LodDistance | H::FarDetail | H::CaveCulling | H::EntityCulling
++                | H::ChunkUpdates | H::Workers | H::UploadBudget) => 3,
++            Item::Horizon(H::GraphicsApi) | Item::Vanilla(Opt::Fullscreen) => continue,
++            _ => 4,
+         };
+         groups[group].push(row);
+     }
+     groups[1].extend([
+-        v(Opt::Preset, Cost::None, "只应用 Minecraft 原版画质选项，不改 Horizon 的分辨率等选项。"),
++        // The common preset already sets graphics across both sources.
+         v(Opt::TextureFiltering, Cost::None, "调整纹理过滤方式。"),
+         v(Opt::MaxAnisotropy, Cost::None, "调整斜角观看纹理时的清晰度。"),
+     ]);
+-    groups[3].extend([
+-        v(Opt::MenuBlur, Cost::None, "调整游戏菜单背景的模糊程度。"),
+-        v(Opt::ExclusiveMode, Cost::None, "选择独占全屏的显示模式。"),
+-        v(Opt::ExclusiveFullscreen, Cost::None, "切换独占全屏。"),
+-        v(Opt::GraphicsBackend, Cost::None, "显示游戏图形后端。"),
+-    ]);
+-    ["常用", "画质", "光影与天空", "高级"]
++    groups[4].push(v(Opt::MenuBlur, Cost::None, "调整游戏菜单背景的模糊程度。"));
++    VIDEO_TABS
+         .into_iter()
+         .zip(groups)
+         .flat_map(|(title, group)| std::iter::once(Row::Header(title)).chain(group))
+@@ -925,6 +924,7 @@ pub enum Action {
+     OpenSimple,
+     OpenHdr,
+     OpenShaderPacks,
++    VideoTab(usize),
+     /// Wait for a key or mouse button to bind to this name.
+     BindKey(&'static str),
+     /// Start HDR calibration.
+@@ -950,6 +950,8 @@ struct Widget {
+ pub struct GraphicsUi {
+     /// The list's scroll amount and its held scrollbar (`AbstractScrollArea`).
+     scroll: ui::Scroll,
++    video_tab: usize,
++    video_offsets: [f32; VIDEO_TABS.len()],
+     dragging: Option<Item>,
+     pub focus: Option<Target>,
+     pub can_change_value: bool,
+@@ -971,15 +973,49 @@ impl GraphicsUi {
+     fn bounds(h: f32) -> (f32, f32) {
+         (STYLE.band, h - STYLE.band)
+     }
+-    fn content_height(level: Level, s: &Settings) -> f32 {
+-        extra_rows(level, s).iter().fold(4.0, |height, row| {
+-            height
+-                + match row {
+-                    Row::Header(_) => STYLE.header_height,
+-                    Row::Setting(_) => STYLE.row_height,
+-                }
++    fn list_bounds(level: Level, h: f32) -> (f32, f32) {
++        let (top, bottom) = Self::bounds(h);
++        (top + if level == Level::Unified { 24.0 } else { 0.0 }, bottom)
++    }
++
++    fn visible_rows(&self, level: Level, s: &Settings) -> Vec<Row> {
++        let rows = extra_rows(level, s);
++        if level != Level::Unified {
++            return rows;
++        }
++        let mut tab = None;
++        rows.into_iter().filter(|row| {
++            if let Row::Header(name) = row {
++                tab = VIDEO_TABS.iter().position(|title| title == name);
++                false
++            } else {
++                tab == Some(self.video_tab)
++            }
++        }).collect()
++    }
++
++    fn content_height(&self, level: Level, s: &Settings) -> f32 {
++        self.visible_rows(level, s).iter().fold(4.0, |height, row| {
++            height + match row {
++                Row::Header(_) => STYLE.header_height,
++                Row::Setting(_) => STYLE.row_height,
++            }
+         })
+     }
++
++    fn button_actions(&mut self, action: Action) -> Vec<Action> {
++        if let Action::VideoTab(tab) = action {
++            self.video_offsets[self.video_tab] = self.scroll.amount;
++            self.video_tab = tab;
++            self.scroll = ui::Scroll::default();
++            self.scroll.amount = self.video_offsets[tab];
++            self.dragging = None;
++            vec![Action::ButtonClick]
++        } else {
++            vec![Action::ButtonClick, action]
++        }
++    }
++
+     /// Widgets and the list's content height, using a bounded offset.
+     fn layout(
+         &mut self,
+@@ -988,14 +1024,14 @@ impl GraphicsUi {
+         w: f32,
+         h: f32,
+     ) -> (Vec<Widget>, Vec<(f32, &'static str)>, f32) {
+-        let content = Self::content_height(level, s);
+-        self.clamp_scroll(h, content);
+-        let (top, _) = Self::bounds(h);
++        let content = self.content_height(level, s);
++        self.clamp_scroll(level, h, content);
++        let (top, _) = Self::list_bounds(level, h);
+         let x = STYLE.row_x(w);
+         let mut y = top + 4.0 - self.scroll.amount;
+         let mut widgets = Vec::new();
+         let mut headers = Vec::new();
+-        for row in extra_rows(level, s) {
++        for row in self.visible_rows(level, s) {
+             match row {
+                 Row::Header(name) => {
+                     headers.push((y, name));
+@@ -1014,6 +1050,19 @@ impl GraphicsUi {
+             }
+         }
+         let cx = (w / 2.0).floor();
++        if level == Level::Unified {
++            let width = ((w - 24.0) / VIDEO_TABS.len() as f32).min(78.0);
++            let left = cx - width * VIDEO_TABS.len() as f32 / 2.0;
++            for tab in 0..VIDEO_TABS.len() {
++                widgets.push(Widget {
++                    x: left + width * tab as f32,
++                    y: top - 22.0,
++                    w: width - 4.0,
++                    target: Target::Button(Action::VideoTab(tab)),
++                    list: false,
++                });
++            }
++        }
+         let by = h - 27.0;
+         let other = match level {
+             Level::Simple => Action::OpenAdvanced,
+@@ -1047,8 +1096,8 @@ impl GraphicsUi {
+         });
+         (widgets, headers, content)
+     }
+-    fn clamp_scroll(&mut self, h: f32, content: f32) {
+-        let (top, bottom) = Self::bounds(h);
++    fn clamp_scroll(&mut self, level: Level, h: f32, content: f32) {
++        let (top, bottom) = Self::list_bounds(level, h);
+         self.scroll.clamp(top, bottom, content);
+     }
+     pub fn draw(
+@@ -1062,7 +1111,7 @@ impl GraphicsUi {
+     ) {
+         let (w, h) = (batch.width, batch.height);
+         let (widgets, headers, content) = self.layout(level, s, w, h);
+-        let (top, bottom) = Self::bounds(h);
++        let (top, bottom) = Self::list_bounds(level, h);
+         STYLE.background(batch, atlas, top, bottom, in_world);
+         let shown = |y: f32, height: f32| y >= top && y + height <= bottom;
+         let x = STYLE.row_x(w);
+@@ -1143,13 +1192,14 @@ impl GraphicsUi {
+                         Action::OpenAdvanced => "Advanced...",
+                         Action::OpenSimple => "Simple...",
+                         Action::OpenShaderPacks => "光影包…",
++                        Action::VideoTab(tab) => VIDEO_TABS[tab],
+                         _ => "Done",
+                     };
+                     STYLE.button(
+                         batch,
+                         atlas,
+                         (wd.x, wd.y, wd.w),
+-                        &Text::literal(lang::get(label)),
++                        &Text::literal(lang::get(label)).with_color(if action == Action::VideoTab(self.video_tab) { crate::text::YELLOW } else { 0xffffffff }),
+                         hover,
+                         true,
+                     );
+@@ -1189,7 +1239,7 @@ impl GraphicsUi {
+         right: bool,
+     ) -> Vec<Action> {
+         let (widgets, _, content) = self.layout(level, s, w, h);
+-        let (top, bottom) = Self::bounds(h);
++        let (top, bottom) = Self::list_bounds(level, h);
+         if drag {
+             // AbstractScrollArea.mouseDragged: the held scrollbar follows the pointer.
+             if self.scroll.held() {
+@@ -1227,7 +1277,7 @@ impl GraphicsUi {
+             return match wd.target {
+                 Target::Button(action) => {
+                     self.can_change_value = false;
+-                    vec![Action::ButtonClick, action]
++                    self.button_actions(action)
+                 }
+                 // A disabled control does nothing: no sound, no preset change.
+                 Target::Item(item) if item.blocked(s).is_some() => Vec::new(),
+@@ -1271,8 +1321,8 @@ impl GraphicsUi {
+         self.dragging.take().is_some()
+     }
+     pub fn scroll(&mut self, level: Level, s: &Settings, h: f32, amount: f32) {
+-        let content = Self::content_height(level, s);
+-        let (top, bottom) = Self::bounds(h);
++        let content = self.content_height(level, s);
++        let (top, bottom) = Self::list_bounds(level, h);
+         self.scroll.clamp(top, bottom, content);
+         self.scroll.wheel(amount, 18.0, top, bottom, content);
+     }
+@@ -1308,7 +1358,7 @@ impl GraphicsUi {
+             }
+         }
+         let (widgets, _, _) = self.layout(level, s, w, h);
+-        let (top, bottom) = Self::bounds(h);
++        let (top, bottom) = Self::list_bounds(level, h);
+         let hovered = widgets.iter().find(|wd| {
+             ui::hovered(cursor, wd.x, wd.y, wd.w, 20.0)
+                 && (!wd.list
+@@ -1346,7 +1396,7 @@ impl GraphicsUi {
+     ) -> (Vec<Action>, bool) {
+         use winit::keyboard::KeyCode as K;
+         let (widgets, _, content) = self.layout(level, s, w, h);
+-        let (top, bottom) = Self::bounds(h);
++        let (top, bottom) = Self::list_bounds(level, h);
+         let focusables: Vec<(Target, [f32; 4], bool)> = widgets
+             .iter()
+             .filter_map(|wd| match wd.target {
+@@ -1393,7 +1443,7 @@ impl GraphicsUi {
+                 } else if wy + wh > bottom - 4.0 {
+                     self.scroll.amount += wy + wh - (bottom - 4.0);
+                 }
+-                self.clamp_scroll(h, content);
++                self.clamp_scroll(level, h, content);
+             }
+             return (Vec::new(), true);
+         }
+@@ -1432,7 +1482,7 @@ impl GraphicsUi {
+                         } else if wy + wh > bottom - 4.0 {
+                             self.scroll.amount += wy + wh - (bottom - 4.0);
+                         }
+-                        self.clamp_scroll(h, content);
++                        self.clamp_scroll(level, h, content);
+                     }
+                     return (Vec::new(), true);
+                 }
+@@ -1463,7 +1513,7 @@ impl GraphicsUi {
+                         } else if wy + wh > bottom - 4.0 {
+                             self.scroll.amount += wy + wh - (bottom - 4.0);
+                         }
+-                        self.clamp_scroll(h, content);
++                        self.clamp_scroll(level, h, content);
+                     }
+                     return (Vec::new(), true);
+                 }
+@@ -1478,7 +1528,7 @@ impl GraphicsUi {
+                     } else if wy + wh > bottom - 4.0 {
+                         self.scroll.amount += wy + wh - (bottom - 4.0);
+                     }
+-                    self.clamp_scroll(h, content);
++                    self.clamp_scroll(level, h, content);
+                 }
+                 return (Vec::new(), true);
+             }
+@@ -1502,7 +1552,7 @@ impl GraphicsUi {
+                     }
+                 }
+                 Target::Button(action) => {
+-                    return (vec![Action::ButtonClick, action], true);
++                    return (self.button_actions(action), true);
+                 }
+             }
+         }
+@@ -1644,7 +1694,7 @@ mod tests {
+             let mut ui = GraphicsUi::default();
+             let h = 2.0 * STYLE.band + 10.0;
+             let (top, bottom) = GraphicsUi::bounds(h);
+-            let max = GraphicsUi::content_height(level, &s) - (bottom - top);
++            let max = GraphicsUi::default().content_height(level, &s) - (bottom - top);
+             assert!(max > 4.5);
+             for _ in 0..3 {
+                 ui.scroll(level, &s, h, 1000.0);
+@@ -1690,7 +1740,7 @@ mod tests {
+         assert!(moved < start, "dragging down scrolls the list down");
+         // Past the bottom of the list: the last row.
+         press(&mut ui, &mut s, bottom + 50.0, true);
+-        let content = GraphicsUi::content_height(Level::Advanced, &s);
++        let content = GraphicsUi::default().content_height(Level::Advanced, &s);
+         assert_eq!(first_row(&mut ui), start - (content - (bottom - top)));
+         // Above the list: the first row again.
+         press(&mut ui, &mut s, top - 50.0, true);
+@@ -1732,10 +1782,12 @@ mod tests {
+                 seen.push(setting.item);
+             }
+         }
+-        for opt in [Opt::RenderDistance, Opt::MaxFps, Opt::Vsync, Opt::MenuBlur, Opt::TextureFiltering] {
++        for opt in [Opt::RenderDistance, Opt::SimulationDistance, Opt::MaxFps, Opt::Vsync, Opt::MenuBlur, Opt::TextureFiltering] {
+             assert!(seen.contains(&Item::Vanilla(opt)));
+         }
+         assert!(seen.contains(&Item::Horizon(H::ResolutionScale)));
++        assert!(seen.contains(&Item::Horizon(H::BatteryMode)));
++        assert!(!seen.contains(&Item::Vanilla(Opt::Preset)));
+         assert!(seen.contains(&Item::Horizon(H::HdrSettings)));
+     }
+ 
+diff --git a/crates/horizon-client-render/src/options_ui.rs b/crates/horizon-client-render/src/options_ui.rs
+index 2d04363..f029450 100644
+--- a/crates/horizon-client-render/src/options_ui.rs
++++ b/crates/horizon-client-render/src/options_ui.rs
+@@ -2515,6 +2515,17 @@ impl OptionsUi {
+                     }
+                 };
+                 let mut rows = Vec::new();
++                if cfg!(any(target_os = "ios", target_os = "android")) {
++                    rows.push(Row::Buttons(
++                        self.extra_button(s, crate::extras::Item::DiscordPresence),
++                        Some(self.extra_button(s, crate::extras::Item::NoAi)),
++                    ));
++                    if !s.extras.no_ai {
++                        rows.push(Row::Buttons(button(
++                            0.0, 0.0, 150.0, tr("horizon.pages.open.agent"), Act::Push(Page::Agent),
++                        ), None));
++                    }
++                }
+                 let mut section = Vec::new();
+                 let flush = |rows: &mut Vec<Row>, section: &mut Vec<crate::extras::Item>| {
+                     rows.extend(
+@@ -2975,7 +2986,11 @@ impl OptionsUi {
+                     // Vanilla's Telemetry Data and Credits slots: Horizon's
+                     // settings and its mods, as a mod adds its button here.
+                     // Credits & Attribution (WinScreen's credits) follows them.
+-                    ("horizon.pages.open.horizon_settings", Some(Page::Horizon)),
++                    if cfg!(any(target_os = "ios", target_os = "android")) {
++                        ("horizon.pages.open.extras", Some(Page::Extras))
++                    } else {
++                        ("horizon.pages.open.horizon_settings", Some(Page::Horizon))
++                    },
+                     ("horizon.pages.open.mods", Some(Page::Mods)),
+                     ("options.credits_and_attribution", Some(Page::Credits)),
+                 ];
+@@ -4029,7 +4044,11 @@ impl OptionsUi {
+                     Action::SliderDrag => events.push(Event::SliderDrag),
+                     Action::OpenAdvanced => self.push(Page::GraphicsAdvanced),
+                     Action::OpenHdr => self.push(Page::GraphicsHdr),
+-                    Action::OpenShaderPacks => self.push(Page::ShaderPacks),
++                    Action::OpenShaderPacks => {
++                        events.push(Event::ListShaderPacks);
++                        self.push(Page::ShaderPacks);
++                    }
++                    Action::VideoTab(_) => {},
+                     Action::BindKey(name) => self.selected_key = Some(name),
+                     Action::Calibrate => {
+                         self.calibration = Some(crate::hdr_calibration::Calibration::new(s));
+@@ -4485,7 +4504,11 @@ impl OptionsUi {
+                     Action::SliderDrag => events.push(Event::SliderDrag),
+                     Action::OpenAdvanced => self.push(Page::GraphicsAdvanced),
+                     Action::OpenHdr => self.push(Page::GraphicsHdr),
+-                    Action::OpenShaderPacks => self.push(Page::ShaderPacks),
++                    Action::OpenShaderPacks => {
++                        events.push(Event::ListShaderPacks);
++                        self.push(Page::ShaderPacks);
++                    }
++                    Action::VideoTab(_) => {},
+                     Action::OpenSimple => {
+                         if self.stack.len() >= 2
+                             && self.stack[self.stack.len() - 2] == Page::Graphics
+@@ -4937,7 +4960,11 @@ impl OptionsUi {
+                     Action::SliderDrag => events.push(Event::SliderDrag),
+                     Action::OpenAdvanced => self.push(Page::GraphicsAdvanced),
+                     Action::OpenHdr => self.push(Page::GraphicsHdr),
+-                    Action::OpenShaderPacks => self.push(Page::ShaderPacks),
++                    Action::OpenShaderPacks => {
++                        events.push(Event::ListShaderPacks);
++                        self.push(Page::ShaderPacks);
++                    }
++                    Action::VideoTab(_) => {},
+                     Action::OpenSimple => {
+                         if self.stack.len() >= 2
+                             && self.stack[self.stack.len() - 2] == Page::Graphics
+diff --git a/crates/horizon-client-render/src/touch/custom.rs b/crates/horizon-client-render/src/touch/custom.rs
+index 3265081..610e983 100644
+--- a/crates/horizon-client-render/src/touch/custom.rs
++++ b/crates/horizon-client-render/src/touch/custom.rs
+@@ -181,7 +181,9 @@ impl TouchControls {
+                 &button.label(),
+                 pressed,
+                 rgba(255, 255, 255, (opacity * 255.0) as u8),
+-                true,
++                // Match built-in text controls such as Offhand and Shield:
++                // always use the visible square frame, not optional theme art.
++                false,
+             );
+         }
+     }
+diff --git a/crates/horizon-client-render/src/touch/editor.rs b/crates/horizon-client-render/src/touch/editor.rs
+index 7a3ee83..1df0c37 100644
+--- a/crates/horizon-client-render/src/touch/editor.rs
++++ b/crates/horizon-client-render/src/touch/editor.rs
+@@ -114,10 +114,12 @@ impl TouchControls {
+                             e.error = None;
+                         }
+                         ToolbarAction::Add => {
+-                            e.palette = !e.palette;
++                            e.palette = false;
+                             e.selected = None;
+                             e.selected_custom = None;
+-                            e.key_picker = false;
++                            e.key_picker = true;
++                            e.raw_keys = true;
++                            e.key_page = 0;
+                             e.drag = None;
+                         }
+                         ToolbarAction::Toggle => e.toolbar_open = !e.toolbar_open,
+@@ -258,6 +260,9 @@ impl TouchControls {
+         let e = self.editor.as_ref().unwrap();
+         let (w, h) = (b.width, b.height);
+         let text = rgba(245, 245, 245, 255);
++        if e.selected.is_some() || e.selected_custom.is_some() || e.palette {
++            b.fill(a, w * 0.22, h * 0.18, w * 0.56, h * 0.68, rgba(0, 0, 0, 220));
++        }
+         if let Some(selected) = e.selected {
+             plate(b, a, REMOVE_BUTTON, "Remove button", false);
+             let p = self.placement(selected);
+@@ -397,7 +402,7 @@ fn plate(b: &mut HudBatch, a: &HudAtlas, [x, y, w, h]: [f32; 4], label: &str, on
+             &format!("{first} &"),
+             x * bw + 3.0,
+             y * bh + (h * bh - 20.0) / 2.0,
+-            rgba(35, 35, 35, 255),
++            rgba(245, 245, 245, 255),
+             false,
+         );
+         b.text(
+@@ -405,7 +410,7 @@ fn plate(b: &mut HudBatch, a: &HudAtlas, [x, y, w, h]: [f32; 4], label: &str, on
+             second,
+             x * bw + 3.0,
+             y * bh + (h * bh - 20.0) / 2.0 + 10.0,
+-            rgba(35, 35, 35, 255),
++            rgba(245, 245, 245, 255),
+             false,
+         );
+     } else {
+@@ -418,7 +423,7 @@ fn plate(b: &mut HudBatch, a: &HudAtlas, [x, y, w, h]: [f32; 4], label: &str, on
+             &display,
+             x * bw + 3.0,
+             y * bh + (h * bh - 8.0) / 2.0,
+-            rgba(35, 35, 35, 255),
++            rgba(245, 245, 245, 255),
+             false,
+         );
+     }
+@@ -447,18 +452,22 @@ impl TouchControls {
+                     e.key_picker = false;
+                 } else if layout::contains(KEY_NEXT, p) {
+                     e.key_page = (e.key_page + 1)
+-                        .min(super::custom::choices(e.raw_keys).len().saturating_sub(1) / 8);
++                        .min(super::custom::choices(true).len().saturating_sub(1) / 24);
+                 } else {
+-                    for (i, (token, _)) in super::custom::choices(e.raw_keys)
++                    for (i, (token, _)) in super::custom::choices(true)
+                         .into_iter()
+-                        .skip(e.key_page * 8)
+-                        .take(8)
++                        .skip(e.key_page * 24)
++                        .take(24)
+                         .enumerate()
+                     {
+-                        if layout::contains(key_rect(i), p)
+-                            && let Some(index) = e.selected_custom
+-                        {
+-                            self.settings.custom_buttons[index].key = token;
++                        if layout::contains(key_rect(i), p) {
++                            if let Some(index) = e.selected_custom {
++                                self.settings.custom_buttons[index].key = token;
++                            } else if self.settings.custom_buttons.len() < 32 {
++                                let index = self.settings.custom_buttons.len();
++                                self.settings.custom_buttons.push(CustomButton::new(token, index));
++                                e.selected_custom = Some(index);
++                            }
+                             e.key_picker = false;
+                             break;
+                         }
+@@ -592,6 +601,7 @@ impl TouchControls {
+             && !e.palette
+             && !e.key_picker
+         {
++            b.fill(a, w * 0.27, h * 0.46, w * 0.46, h * 0.46, rgba(0, 0, 0, 235));
+             let p = self.settings.custom_buttons[i].layouts[self.settings.mode.index()];
+             plate(
+                 b,
+@@ -667,12 +677,11 @@ impl TouchControls {
+                 h * 0.71,
+                 rgba(15, 15, 15, 250),
+             );
+-            plate(b, a, [0.15, 0.16, 0.33, 0.06], "Game action", !e.raw_keys);
+-            plate(b, a, [0.52, 0.16, 0.33, 0.06], "Keyboard key", e.raw_keys);
+-            for (i, (_, label)) in super::custom::choices(e.raw_keys)
++            b.text(a, "选择要添加的键位", w * 0.30, h * 0.19, rgba(245, 245, 245, 255), true);
++            for (i, (_, label)) in super::custom::choices(true)
+                 .iter()
+-                .skip(e.key_page * 8)
+-                .take(8)
++                .skip(e.key_page * 24)
++                .take(24)
+                 .enumerate()
+             {
+                 plate(b, a, key_rect(i), label, false);

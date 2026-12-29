@@ -1,0 +1,2 @@
+# LECM 0.0.23 跨平台共享引擎
+固定上游 Horizon `41bdb7d7c8aa518970ffbe54736bea37b8337c68`。精确复用共享模组宿主补丁与光影修复补丁；SHA256SUMS 中保留应用顺序。Android 平台适配从 0006 开始，`0010-lecm-ios-023-engine-parity.patch` 复用当前 iOS 0.0.23 的 Rust 视频设置和触控编辑器改进，并保留 Android 离线触控与系统沙盒行为；`0011` 同步服务器状态直连。iOS 专用 Swift/UIKit、DisplayLink、AVAudioSession、Keychain/LECAuth 客户端和资源组装链不伪装为 Android 支持。Noto Sans SC 字体基于原 OFL 同款 Sans2.004，所有 Hmod 在引擎源码下的 SHA256SUMS 核对；无 Java 模组、游戏资源、凭证或密钥。

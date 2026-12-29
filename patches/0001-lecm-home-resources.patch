@@ -1,0 +1,282 @@
+diff --git a/crates/horizon-client/src/android/catalog.rs b/crates/horizon-client/src/android/catalog.rs
+index 3cb92d4..4e38706 100644
+--- a/crates/horizon-client/src/android/catalog.rs
++++ b/crates/horizon-client/src/android/catalog.rs
+@@ -146,6 +146,8 @@ impl Config {
+ #[derive(Clone, Copy, PartialEq)]
+ pub enum Page {
+     Play,
++    // Nested under Home, outside the six top-level tabs.
++    Resources,
+     Mods,
+     Packs,
+     Shaders,
+@@ -163,7 +165,8 @@ impl Page {
+     ];
+     pub fn name(self) -> &'static str {
+         match self {
+-            Self::Play => "Play",
++            Self::Play => "Home",
++            Self::Resources => "Resources",
+             Self::Mods => "Mods",
+             Self::Packs => "Packs",
+             Self::Shaders => "Shaders",
+@@ -560,7 +563,7 @@ impl Catalog {
+                 .len()
+             };
+             Ok(Reply::Done(
+-                format!("Installed {count} item(s). Open Play to load this profile."),
++                format!("Installed {count} item(s). Open Home to load this profile."),
+                 match project.kind {
+                     Kind::Mod => horizon_client::content_files::Kind::Mods,
+                     Kind::Shader => horizon_client::content_files::Kind::Shaders,
+diff --git a/crates/horizon-client/src/android/launcher_pages.rs b/crates/horizon-client/src/android/launcher_pages.rs
+index 46c4737..d29e058 100644
+--- a/crates/horizon-client/src/android/launcher_pages.rs
++++ b/crates/horizon-client/src/android/launcher_pages.rs
+@@ -66,6 +66,11 @@ pub(super) enum Action {
+     GpuProfile,
+ }
+ 
++// LECMApp.swift home palette, scoped to the launcher.
++const EMBER: u32 = color::hex(0xfc8c47, 255);
++const CANVAS: u32 = color::hex(0x170f0d, 255);
++const PANEL: u32 = color::hex(0x2b1c17, 255);
++
+ pub(super) fn button(
+     ui: &mut Ui,
+     targets: &mut Vec<([f32; 4], Action)>,
+@@ -228,9 +233,11 @@ impl Launcher {
+             ui.h = ui.h.min(bottom as f32 / ui.density);
+         }
+         let (w, h) = (ui.w, ui.h);
++        let home = matches!(self.catalog.page, Page::Play | Page::Resources);
++        let background = if home { CANVAS } else { color::BG };
+         let scale = ui.density / ui.batch.scale;
+         ui.batch
+-            .fill(&gui.atlas, 0.0, 0.0, w * scale, h * scale, color::BG);
++            .fill(&gui.atlas, 0.0, 0.0, w * scale, h * scale, background);
+         ui.text(
+             Face::Medium,
+             if w < 400.0 {
+@@ -242,8 +249,8 @@ impl Launcher {
+             },
+             32.0,
+             if w < 700.0 { 12.0 } else { 28.0 },
+-            color::TEXT,
+-            &format!("Horizon Android {}", crate::backend::VERSION),
++            if home { EMBER } else { color::TEXT },
++            "LECM / Android",
+         );
+         button(
+             &mut ui,
+@@ -277,42 +284,40 @@ impl Launcher {
+                     page.name()
+                 },
+                 Action::Page(*page),
+-                *page == self.catalog.page,
++                *page == self.catalog.page || (home && *page == Page::Play),
+             );
+         }
+         let compact = w < 700.0;
+         let page = self.catalog.page;
+-        if page == Page::Play {
++        if home {
+             use horizon_client::official_install::InstallStage;
+             let installed = horizon_client::official_install::ready(&self.home);
+             let installing = self.worker.is_some();
+             let progress = *self.install.lock().unwrap();
+-            let top = 160.0;
++            let resources = page == Page::Resources;
++            let top = 144.0;
++            let card_height = if installing || h < 520.0 { 86.0 } else { 156.0 };
++            ui.rounded(16.0, top, w - 32.0, card_height, 16.0, PANEL);
++            let title = if resources || installing {
++                "Resources"
++            } else {
++                "Play"
++            };
+             ui.text(
+-                Face::Medium,
++                Face::SemiBold,
++                28.0,
+                 32.0,
+-                32.0,
+-                top,
++                top + card_height - 76.0,
+                 color::TEXT,
+-                if installing {
+-                    "Getting your game ready"
+-                } else if installed {
+-                    "Ready to play"
+-                } else {
+-                    if compact {
+-                        "Your Java worlds"
+-                    } else {
+-                        "Your Java worlds, on Android"
+-                    }
+-                },
++                title,
+             );
+             ui.text(
+-                Face::Regular,
+-                17.0,
++                Face::Medium,
++                16.0,
+                 32.0,
+-                top + 47.0,
+-                color::MUTED,
+-                &format!("Minecraft 26.3  /  Profile {}", self.catalog.config.profile),
++                top + card_height - 36.0,
++                EMBER,
++                "Minecraft Java 26.3",
+             );
+             if installing {
+                 let current = InstallStage::ALL
+@@ -341,7 +346,7 @@ impl Launcher {
+                             &label,
+                         );
+                     }
+-                } else {
++                } else if h >= 470.0 {
+                     ui.text(
+                         Face::Regular,
+                         18.0,
+@@ -365,10 +370,10 @@ impl Launcher {
+                     0.0
+                 };
+                 let overall = (current as f32 + fraction.clamp(0.0, 1.0)) / 6.0;
+-                let bar_y = h - 152.0;
++                let bar_y = h - 124.0;
+                 ui.rounded(32.0, bar_y, w - 64.0, 4.0, 2.0, color::RAISED);
+                 if overall > 0.0 {
+-                    ui.rounded(32.0, bar_y, (w - 64.0) * overall, 4.0, 2.0, color::ACCENT);
++                    ui.rounded(32.0, bar_y, (w - 64.0) * overall, 4.0, 2.0, EMBER);
+                 }
+                 let detail = match progress.stage {
+                     InstallStage::Download => format!(
+@@ -380,7 +385,7 @@ impl Launcher {
+                         "{} / {} control files verified",
+                         progress.done, progress.total
+                     ),
+-                    _ => "Please keep Horizon open. Downloaded files are kept for retry.".into(),
++                    _ => "Keep LECM open. Downloads are saved for retry.".into(),
+                 };
+                 ui.text(
+                     Face::Regular,
+@@ -388,57 +393,75 @@ impl Launcher {
+                     32.0,
+                     bar_y + 12.0,
+                     color::MUTED,
+-                    &detail,
++                    &ui.fit_text(Face::Regular, 14.0, &detail, w - 64.0),
++                );
++                ui.text(
++                    Face::Medium,
++                    16.0,
++                    32.0,
++                    h - 78.0,
++                    EMBER,
++                    progress.stage.label(),
+                 );
+             } else {
+-                let rows = if installed {
+-                    [
+-                        "01  Open a world or join a Java server",
+-                        "02  Touch setup: Options > Controls",
+-                        "03  Find packs and .hmod in the tabs",
+-                    ]
++                let status = if installed {
++                    format!("Ready to play  /  Profile {}", self.catalog.config.profile)
++                } else if resources {
++                    "Download and verify files from Mojang.".into()
+                 } else {
+-                    [
+-                        "01  Download resources from Mojang",
+-                        "02  Install and verify on this phone",
+-                        "03  Play offline or sign in for servers",
+-                    ]
++                    "Prepare resources before playing.".into()
+                 };
+-                for (index, line) in rows.iter().enumerate() {
++                let y = top + card_height + 16.0;
++                if y + 22.0 < h - 112.0 {
++                    ui.text(
++                        Face::Medium,
++                        16.0,
++                        32.0,
++                        y,
++                        color::TEXT,
++                        &ui.fit_text(Face::Medium, 16.0, &status, w - 64.0),
++                    );
++                }
++                if resources && !installed && y + 54.0 < h - 112.0 {
+                     ui.text(
+                         Face::Regular,
+-                        17.0,
++                        14.0,
+                         32.0,
+-                        top + 100.0 + index as f32 * 42.0,
++                        y + 32.0,
+                         color::MUTED,
+-                        line,
++                        "Keep LECM open during setup.",
+                     );
+                 }
+-            }
+-            if installing {
+-                ui.text(
+-                    Face::Medium,
+-                    19.0,
+-                    32.0,
+-                    h - 90.0,
+-                    color::TEXT,
+-                    progress.stage.label(),
+-                );
+-            } else {
+-                button(
+-                    &mut ui,
+-                    &mut self.targets,
+-                    [32.0, h - 100.0, 320.0, 60.0],
+-                    if installed {
+-                        "Play"
+-                    } else if self.error.is_some() {
+-                        "Retry installation"
++
++                // Only the existing Play handler may install or launch.
++                let (label, action) = if installed {
++                    ("Play", Action::Play)
++                } else if resources {
++                    let label = if self.error.is_some() {
++                        "Retry download"
+                     } else {
+-                        "Download Minecraft 26.3"
+-                    },
+-                    Action::Play,
+-                    true,
+-                );
++                        "Download resources"
++                    };
++                    (label, Action::Play)
++                } else {
++                    ("Resources", Action::Page(Page::Resources))
++                };
++                let mut width = (w - 64.0).min(540.0);
++                if installed && !resources {
++                    width = (width - 12.0) / 2.0;
++                    button(
++                        &mut ui,
++                        &mut self.targets,
++                        [44.0 + width, h - 112.0, width, 48.0],
++                        "Resources",
++                        Action::Page(Page::Resources),
++                        false,
++                    );
++                }
++                let rect = [32.0, h - 112.0, width, 48.0];
++                ui.rounded(rect[0], rect[1], width, rect[3], 12.0, EMBER);
++                ui.text(Face::SemiBold, 17.0, 48.0, rect[1] + 13.0, CANVAS, label);
++                self.targets.push((rect, action));
+             }
+         } else if page.is_catalog() {
+             ui.text(
